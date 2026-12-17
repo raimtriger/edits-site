@@ -415,9 +415,9 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
     <input type="file" id="lnCover" accept="image/*" class="vh">
   </div>
   <div class="card live-only" id="tapWarn" style="display:none;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--acc)"><b style="font-size:15px">Осталось поставить время строк</b><span class="mute" style="font-size:13px">Включи трек и жми на каждую строку, когда она начинается. Минуты хватит.</span></div>
-  <button class="btn dark live-only" id="tapOpen" style="height:48px">Расставить строки тапами</button>
   <div id="lineList" style="display:flex;flex-direction:column;gap:8px"></div>
   <div class="mute" style="font-size:12px" id="linesNote">Жёлтым — припев, нашли сами. Шаг сдвига 0,1 с</div>
+  <button class="chip live-only" id="tapOpen" style="align-self:center;background:transparent;border:2px dashed var(--card2);color:var(--mute);font-size:13px">Расставить все строки тапами с нуля</button>
   <div class="card live-only" style="flex-direction:column;gap:12px;padding:14px">
     <div class="row" style="justify-content:space-between"><b style="font-size:15px">Фрагмент для эдита</b><span class="mute" id="fragLbl" style="font-variant-numeric:tabular-nums"></span></div>
     <div class="tm2"><label>Начало<input id="tmS" aria-label="Начало фрагмента" autocomplete="off"></label><label>Конец<input id="tmE" aria-label="Конец фрагмента" autocomplete="off"></label></div>
@@ -1758,7 +1758,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     $('#fragInfo').textContent = instr ? 'Текст не нужен: эдит смонтируется без субтитров.'
       : 'Тап по строке — послушать её, ✎ — поправить текст, ✕ — убрать. Блеклые строки не попадут в эдит.';
     $('#lineList').innerHTML = cur.lines.map((l, i) => `
-      <div class="ln ${l.chorus ? 'ch' : ''}" style="opacity:${l.end > cur.frag_start && l.start < cur.frag_end ? 1 : .4}"><span class="t">${fmt(l.start)}</span><span class="x" data-play="${i}" style="cursor:pointer">${esc(l.text)}</span>
+      <div class="ln ${l.chorus ? 'ch' : ''}" style="opacity:${l.end > cur.frag_start && l.start < cur.frag_end ? 1 : .4}"><span class="t" data-tm="${i}" style="cursor:text;text-decoration:underline dotted;text-underline-offset:4px" aria-label="Время строки, нажми чтобы ввести">${fmt(l.start)}</span><span class="x" data-play="${i}" style="cursor:pointer">${esc(l.text)}</span>
       <button data-li="${i}" data-d="-0.1" aria-label="Раньше">−</button><button data-li="${i}" data-d="0.1" aria-label="Позже">+</button><button data-ed="${i}" aria-label="Править текст">✎</button><button data-rm="${i}" aria-label="Убрать строку">✕</button></div>`).join('');
   }
   $('#lineList').addEventListener('click', e => {
@@ -1777,13 +1777,37 @@ $('#render').onclick = () => renderEdit().catch(err => {
     }
     const rm = e.target.closest('[data-rm]');
     if (rm) { if (cur.lines.length > 1) { cur.lines.splice(+rm.dataset.rm, 1); renderLiveLines(); } else toast('Нужна хотя бы одна строка'); return; }
-    const b = e.target.closest('[data-li]'); if (!b) return;
-    const i = +b.dataset.li, l = cur.lines[i], d = +b.dataset.d;
-    l.start = Math.max(0, Math.round((l.start + d) * 10) / 10);
-    if (l.end < l.start + 0.3) l.end = l.start + 0.3;
-    if (i > 0 && cur.lines[i - 1].end > l.start) cur.lines[i - 1].end = l.start;
-    renderLiveLines();
+    const tm = e.target.closest('[data-tm]');
+    if (tm) {                      // точное время строки руками: 1:23.4 или 83.4
+      const i = +tm.dataset.tm, inp = document.createElement('input');
+      inp.value = fmt(cur.lines[i].start); inp.inputMode = 'decimal'; inp.setAttribute('aria-label', 'Время строки');
+      inp.style.cssText = 'width:64px;flex-shrink:0;background:var(--bg);color:var(--fg);border:1px solid var(--card2);border-radius:8px;padding:6px;font:inherit;font-size:13px';
+      tm.replaceWith(inp); inp.focus(); inp.select();
+      let fin = false;
+      const done = () => { if (fin) return; fin = true; const v = parseTime(inp.value); if (!isNaN(v)) moveLine(i, v - cur.lines[i].start); else renderLiveLines(); };
+      inp.onblur = done; inp.onkeydown = k => { if (k.key === 'Enter') inp.blur(); };
+    }
   });
+  // сдвиг строки целиком (начало, конец и времена слов), чтобы длительность не менялась
+  function moveLine(i, d) {
+    const l = cur.lines[i], ns = Math.max(0, Math.round((l.start + d) * 100) / 100), dd = ns - l.start;
+    if (!dd) return renderLiveLines();
+    l.start = ns; l.end = Math.round((l.end + dd) * 100) / 100;
+    if (l.wt) l.wt = l.wt.map(([a, b]) => [Math.max(0, Math.round((a + dd) * 100) / 100), Math.max(0, Math.round((b + dd) * 100) / 100)]);
+    if (i > 0 && cur.lines[i - 1].end > l.start) cur.lines[i - 1].end = Math.max(cur.lines[i - 1].start + 0.2, l.start);
+    renderLiveLines();
+  }
+  // −/+: тап = 0,1 с; если держать, шаг растёт (0,1 → 0,3 → 0,5)
+  let holdT = null, holdN = 0, holdLine = -1;
+  const holdStop = () => { const had = holdT !== null; clearTimeout(holdT); holdT = null; if (had && holdLine >= 0 && cur && cur.lines[holdLine]) { const l = cur.lines[holdLine]; startPlayback(Math.max(0, l.start - 0.3), l.end); } holdLine = -1; };
+  const holdStep = (i, sign) => { const d = holdN < 4 ? 0.1 : holdN < 10 ? 0.3 : 0.5; holdN++; holdLine = i; moveLine(i, sign * d); holdT = setTimeout(() => holdStep(i, sign), 160); };
+  $('#lineList').addEventListener('pointerdown', e => {
+    const b = e.target.closest('[data-li]'); if (!b || !cur) return;
+    e.preventDefault(); holdN = 0; const i = +b.dataset.li, sg = +b.dataset.d < 0 ? -1 : 1;
+    holdLine = i; moveLine(i, sg * 0.1); holdN = 1;
+    holdT = setTimeout(() => holdStep(i, sg), 450);           // дальше, пока держат палец
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => $('#lineList').addEventListener(n, holdStop));
   $('#lnCover').onchange = async e => {
     const f = e.target.files[0]; if (!f || !cur) return;
     const fd = new FormData(); fd.append('cover', f);
