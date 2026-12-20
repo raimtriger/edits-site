@@ -1868,6 +1868,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     $('#stStart').value = mmss(FR.start);
     const near = [15, 20, 30, 45].reduce((a, b) => Math.abs(b - FR.len) < Math.abs(a - FR.len) ? b : a);
     $$('#stLen button').forEach(b => b.classList.toggle('on', +b.dataset.l === near));
+    const isCov = selKind === 'cover'; $('#stLen').style.display = isCov ? 'none' : ''; $('#stFragHint').style.display = isCov ? 'none' : '';   // у анимаций длина задана стилем: 15 с, у караоке 40 с
     $('#stFragHint').textContent = FR.custom ? 'Свой отрывок: ' + mmss(FR.start) + ' – ' + mmss(FR.start + FR.len) : 'Сейчас припев: ' + mmss(FR.start) + ' – ' + mmss(FR.start + FR.len);
     $('#stChorus').classList.toggle('on', !FR.custom);
   }
@@ -1935,7 +1936,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     try {
       await api('api/edits', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ track_id: selTrack, mode, shift: shiftV, bw: $('#bw').classList.contains('on'), case: curCase(), anim: curAnim(), invert: $('#inv').classList.contains('on'), web: webOk() && $('#web').classList.contains('on'), top: ($('#topTxt').value || '').trim(), grade: curGrade(), color: selColor, footage: selFoot, clips: selClips, font: selKind === 'cover' ? (covFont || selFont) : selFont,
-          ...(FR.custom ? { start: FR.start, length: FR.len } : {}), kind: selKind, caption: (cf.caption || 'ПРЕМЬЕРА').toUpperCase(), style: selStyle, format: selFmt, fields: cf }) });
+          ...(FR.custom || selKind === 'cover' ? { start: FR.start, length: FR.len } : {}), kind: selKind, caption: (cf.caption || 'ПРЕМЬЕРА').toUpperCase(), style: selStyle, format: selFmt, fields: cf }) });
       try { TG && TG.HapticFeedback && TG.HapticFeedback.notificationOccurred('success'); } catch (e) {}
       if (selKind !== 'cover') pushRecent();
       mountBtn.textContent = '✓ Принято';
@@ -1951,6 +1952,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   let selKind = 'edit';
   const footBlock = $('#foot').parentElement, modeBlock = $('[data-m]').closest('.grid3').parentElement;
   function paintKind() {
+    try { fragSync(); } catch (e) {}
     $$('#kindSeg button').forEach(b => b.classList.toggle('on', b.dataset.k === selKind));
     const cov = selKind === 'cover';
     try { paintFontChips(); } catch (e) {} try { $$('#fontChips [data-fn]').forEach(c => c.classList.toggle('on', c.dataset.fn === actFont())); $('#fontHint').textContent = fontHintTxt(); } catch (e) {}
@@ -2046,15 +2048,21 @@ $('#render').onclick = () => renderEdit().catch(err => {
       return `<button class="fmt ${f.id === fm.id ? 'on' : ''}" data-fm="${esc(f.id)}"><i style="width:${w}px;height:${h}px"></i><b>${esc(f.ratio)}</b><span>${esc(f.title)}</span></button>`;
     }).join('');
     $('#fmtHint').textContent = fm.hint || '';
-    const r = fm.w / fm.h, thf = r >= 1 ? `width:100%;aspect-ratio:${fm.w}/${fm.h}` : `height:100%;aspect-ratio:${fm.w}/${fm.h}`;
+    const r = fm.w / fm.h, thf = r >= 1 ? `width:100%;aspect-ratio:${fm.w}/${fm.h}` : `width:100%;height:100%`, thS = r >= 1 ? '' : `height:auto;aspect-ratio:${fm.w}/${fm.h}`;   // вертикальный ролик занимает всю рамку без чёрных полос
     const cv = tr && tr.cover_url ? `url('${A(tr.cover_url)}')` : 'linear-gradient(135deg,#3b3b8f,#c0527a)';
     $('#styleRow').innerHTML = stylesFor().map(x => {
       const ok = statusOf(x, fm.id) === 'ready';
-      return `<button class="sty ${x.id === st.id ? 'on' : ''}" data-sty="${esc(x.id)}"><div class="th"><div class="thf${pvSrc(x.id, fm.id, x.preview) ? ' pv' : ''}" style="${thf};--cv:${cv};${pvSrc(x.id, fm.id, x.preview) ? '' : 'opacity:' + (ok ? 1 : .55)}">${pvSrc(x.id, fm.id, x.preview) ? pvVideo(pvSrc(x.id, fm.id, x.preview)) : ''}</div></div>
+      return `<button class="sty ${x.id === st.id ? 'on' : ''}" data-sty="${esc(x.id)}"><div class="th" style="${thS}"><div class="thf${pvSrc(x.id, fm.id, x.preview) ? ' pv' : ''}" style="${thf};--cv:${cv};${pvSrc(x.id, fm.id, x.preview) ? '' : 'opacity:' + (ok ? 1 : .55)}">${pvSrc(x.id, fm.id, x.preview) ? pvVideo(pvSrc(x.id, fm.id, x.preview)) : ''}</div></div>
         <div><b>${esc(x.title)}</b><div class="tag">${esc(x.tag || '')}</div></div><span class="bdg ${ok ? 'ok' : ''}">${ok ? 'готово' : 'скоро'}</span></button>`;
     }).join('');
     $('#fieldsBox').innerHTML = (st.fields || []).map(k => {
       const sp = covReg.fields[k] || { label: k, max: 40 };
+      if (sp.type === 'choice') {
+        const cur = coverVal(k, sp);
+        return `<div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">${esc(sp.label)}</span>
+          <input type="hidden" data-f="${esc(k)}" value="${esc(cur)}">
+          <div class="seg" data-ch="${esc(k)}" style="grid-template-columns:repeat(${sp.options.length},1fr)">${sp.options.map(o => `<button type="button" data-v="${esc(o.id)}" class="${o.id === cur ? 'on' : ''}">${esc(o.label)}</button>`).join('')}</div></div>`;
+      }
       return `<label style="display:flex;flex-direction:column;gap:8px"><span class="lbl">${esc(sp.label)}</span>
         <input class="inp" data-f="${esc(k)}" value="${esc(coverVal(k, sp))}" maxlength="${sp.max || 40}" placeholder="${esc(sp.placeholder || '')}" ${sp.upper ? 'style="text-transform:uppercase"' : ''}></label>`;
     }).join('');
@@ -2076,6 +2084,8 @@ $('#render').onclick = () => renderEdit().catch(err => {
   $('#styleRow').onclick = e => { const b = e.target.closest('[data-sty]'); if (!b) return;
     if (b.dataset.sty === selStyle) { const src = pvSrc(selStyle, curFmt().id, (curStyle() || {}).preview); if (src) return openPv(src); }
     selStyle = b.dataset.sty; try { localStorage.setItem('le_cstyle2', selStyle); } catch (err) {} paintCover(); };
+  $('#fieldsBox').addEventListener('click', e => { const b = e.target.closest('[data-ch] [data-v]'); if (!b) return; const g = b.closest('[data-ch]'); const k = g.dataset.ch;
+    covVals[k] = b.dataset.v; g.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b)); const h = g.parentNode.querySelector('[data-f]'); if (h) h.value = b.dataset.v; });
   $('#fieldsBox').oninput = e => { const i = e.target.closest('[data-f]'); if (i) { covVals[i.dataset.f] = i.value; paintPrev(); } };
   $('#kindSeg').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; if (b.dataset.k === 'cover' && me && me.rank && !me.rank.caps.anim) return toast('Анимации и караоке открываются с ранга Автор'); selKind = b.dataset.k; paintKind(); };
 
