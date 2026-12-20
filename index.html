@@ -1953,7 +1953,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   function paintKind() {
     $$('#kindSeg button').forEach(b => b.classList.toggle('on', b.dataset.k === selKind));
     const cov = selKind === 'cover';
-    try { $$('#fontChips [data-fn]').forEach(c => c.classList.toggle('on', c.dataset.fn === actFont())); $('#fontHint').textContent = fontHintTxt(); } catch (e) {}
+    try { paintFontChips(); } catch (e) {} try { $$('#fontChips [data-fn]').forEach(c => c.classList.toggle('on', c.dataset.fn === actFont())); $('#fontHint').textContent = fontHintTxt(); } catch (e) {}
     $('#gradeBlock').style.display = cov ? 'none' : 'flex';
     footBlock.style.display = cov ? 'none' : ''; modeBlock.style.display = cov ? 'none' : ''; $('#tplBlock').style.setProperty('display', cov ? 'none' : 'flex', 'important');
     $('#coverBox').style.setProperty('display', cov ? 'flex' : 'none', 'important');
@@ -2082,7 +2082,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   /* шрифты */
   let fonts = [], selFont = 'inter';
   const actFont = () => selKind === 'cover' ? covFont : selFont;       // один ряд шрифтов в «Тонкой настройке» для эдита и для анимации
-  const fontHintTxt = () => selKind === 'cover' ? 'Для анимации. По умолчанию Benzin или Unbounded.' : '';
+  const fontHintTxt = () => selKind === 'cover' ? 'Шрифт названия в анимации: Benzin или Unbounded.' : '';
   try { selFont = localStorage.getItem('le_font') || 'inter'; } catch (e) {}
   const loadedFF = {};
   const ffName = k => 'LEF_' + k.replace(/[^a-z0-9]/gi, '_');
@@ -2090,15 +2090,19 @@ $('#render').onclick = () => renderEdit().catch(err => {
     if (loadedFF[f.key]) return; loadedFF[f.key] = 1;
     try { const ff = new FontFace(ffName(f.key), `url(${f.own ? A(f.url) : f.url})`); ff.load().then(x => document.fonts.add(x)).catch(() => {}); } catch (e) {}
   }
+  function paintFontChips() {
+    const list = selKind === 'cover' ? fonts.filter(f => f.own || f.key === 'benzin' || f.key === 'unbounded') : fonts;   // у анимаций два фирменных шрифта на выбор + свои
+    $('#fontChips').innerHTML = list.map(f => `<button class="chip ${f.key === actFont() ? 'on' : ''}" data-fn="${esc(f.key)}"
+        style="font-family:'${ffName(f.key)}',var(--body);font-size:15px;display:flex;align-items:center;gap:8px">${esc(f.name)}${f.own ? `<span data-fdel="${esc(f.key.slice(2))}" aria-label="Удалить шрифт" style="opacity:.6;font-family:var(--body)">✕</span>` : ''}</button>`).join('')
+      + `<label class="chip" for="fontFile" style="display:flex;align-items:center;border:1.5px dashed #3A3A40;background:transparent">+ Свой шрифт</label>`;
+    window.paintLocks && window.paintLocks();
+  }
   async function loadFonts() {
     fonts = await api('api/fonts');
     if (!fonts.find(f => f.key === selFont)) selFont = 'inter';
     fonts.forEach(ensureFace);
-    $('#fontChips').innerHTML = fonts.map(f => `<button class="chip ${f.key === actFont() ? 'on' : ''}" data-fn="${esc(f.key)}"
-        style="font-family:'${ffName(f.key)}',var(--body);font-size:15px;display:flex;align-items:center;gap:8px">${esc(f.name)}${f.own ? `<span data-fdel="${esc(f.key.slice(2))}" aria-label="Удалить шрифт" style="opacity:.6;font-family:var(--body)">✕</span>` : ''}</button>`).join('')
-      + `<label class="chip" for="fontFile" style="display:flex;align-items:center;border:1.5px dashed #3A3A40;background:transparent">+ Свой шрифт</label>`;
-    window.paintLocks && window.paintLocks();
-    if (!fonts.find(f => f.key === covFont)) covFont = (fonts.find(f => f.key === 'benzin') || fonts.find(f => f.key === 'unbounded') || fonts[0] || {}).key || 'inter';   // по умолчанию Benzin, иначе Unbounded
+    if (!fonts.find(f => f.key === covFont && (f.own || f.key === 'benzin' || f.key === 'unbounded'))) covFont = (fonts.find(f => f.key === 'benzin') || fonts.find(f => f.key === 'unbounded') || fonts[0] || {}).key || 'inter';   // у анимаций по умолчанию Benzin
+    paintFontChips();
     if (selKind === 'cover') paintPrev();
     if (!loadFonts.done) { loadFonts.done = 1; let had = ''; try { had = localStorage.getItem('le_font') || ''; } catch (e) {}
       if (!had) try { applyStyleObj(PRESETS.classic); } catch (e) {} }
