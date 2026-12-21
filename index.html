@@ -472,6 +472,10 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
       <button class="tog" id="gGraph" data-g="graphite">Графит</button><button class="tog" id="bw" data-g="bw">Ч/Б</button><button class="tog" id="cyan" data-g="cyan">Циан</button></div>
     <div class="mute" style="font-size:12px;margin-top:4px">Плёнка по умолчанию: мягкий контраст и зерно, сводит разные стоки в один вид. Янтарь теплее, Графит холоднее и плотнее.</div>
     <div class="mute" style="font-size:12px">Окраска всех кадров ролика. К тексту не относится.</div></div>
+  <div id="shapeBlock" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><span class="lbl">Фигура</span>
+    <div class="grid3" style="grid-template-columns:repeat(4,1fr)" id="shapeSeg"><button class="tog on" data-sh="">Нет</button><button class="tog" data-sh="square" aria-label="Квадрат"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" fill="currentColor"/></svg></button><button class="tog" data-sh="circle" aria-label="Круг"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="currentColor"/></svg></button><button class="tog" data-sh="triangle" aria-label="Треугольник"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M11 2L20.5 18.5H1.5Z" fill="currentColor"/></svg></button></div>
+    <div id="shapeCol" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"></div>
+    <div class="mute" id="shapeHint" style="font-size:12px">По центру кадра, под текстом. Внутри фигуры тёмное (птицы, силуэты) становится белым, остальное её цветом. Работает на Ч/Б: включит его сам. Ранг Продюсер.</div></div>
   <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><span class="lbl">Текст</span>
     <div class="grid3" style="grid-template-columns:1fr 1fr;gap:8px" id="modeSeg"><button class="tog on" data-m="line">Строкой</button><button class="tog" data-m="word">По слову</button></div>
     <div style="display:flex;align-items:center;gap:8px"><span class="mute" style="font-size:13px;flex:1">Сдвиг текста относительно голоса</span><button class="tog" id="shM" style="width:44px;flex:none">−</button><b id="shV" style="width:62px;text-align:center">0 с</b><button class="tog" id="shP" style="width:44px;flex:none">+</button></div>
@@ -1351,9 +1355,9 @@ $('#render').onclick = () => renderEdit().catch(err => {
   }
   const RK = ['Начинающий', 'Артист', 'Автор', 'Звезда', 'Продюсер', 'Основатель'], RKEY = ['newbie', 'artist', 'author', 'star', 'producer', 'founder'];
   const ALLP = ['classic', 'cyan', 'invert', 'bw'];
-  const PCAPS = { newbie: { anim: false, fonts: false, auto: false, web: false, presets: ['classic', 'bw'], no_wm: false, tracks: 1, discount: 0 }, artist: { anim: false, fonts: false, auto: false, web: false, presets: ALLP, no_wm: true, tracks: 3, discount: 10 },
-    author: { anim: true, fonts: true, auto: false, web: false, presets: ALLP, no_wm: true, tracks: 7, discount: 20 }, star: { anim: true, fonts: true, auto: true, web: true, presets: ALLP, no_wm: true, tracks: 10, discount: 30 },
-    producer: { anim: true, fonts: true, auto: true, web: true, presets: ALLP, no_wm: true, tracks: 15, discount: 30, unlimited: true }, founder: { anim: true, fonts: true, auto: true, web: true, presets: ALLP, no_wm: true, tracks: null, discount: 0, unlimited: true } };
+  const PCAPS = { newbie: { anim: false, fonts: false, auto: false, web: false, shape: false, presets: ['classic', 'bw'], no_wm: false, tracks: 1, discount: 0 }, artist: { anim: false, fonts: false, auto: false, web: false, shape: false, presets: ALLP, no_wm: true, tracks: 3, discount: 10 },
+    author: { anim: true, fonts: true, auto: false, web: false, shape: false, presets: ALLP, no_wm: true, tracks: 7, discount: 20 }, star: { anim: true, fonts: true, auto: true, web: true, shape: false, presets: ALLP, no_wm: true, tracks: 10, discount: 30 },
+    producer: { anim: true, fonts: true, auto: true, web: true, shape: true, presets: ALLP, no_wm: true, tracks: 15, discount: 30, unlimited: true }, founder: { anim: true, fonts: true, auto: true, web: true, shape: true, presets: ALLP, no_wm: true, tracks: null, discount: 0, unlimited: true } };
   const NEXTP = { newbie: [25, 1, 1], artist: [40, 3000, 5], author: [50, 10000, 20], star: [60, 20000, 50] };
   let realRank = null;
   function viewAsInit() {
@@ -1389,6 +1393,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     if (!c.no_wm) ln.push('На роликах водяной знак. Ранг «Артист» убирает его навсегда');
     if (!c.anim) ln.push('Анимации и караоке открываются с ранга Автор');
     if (!c.web) ln.push('Паутинка в эдитах открывается с ранга Звезда');
+    if (!c.shape) ln.push('Фигура в ч/б эдитах доступна на ранге Продюсер');
     try { const wb = $('#web'), wok = !!((me.owner && !window.LE_VIEWAS) || me.pro_until || c.web); if (wb && !wok) wb.classList.remove('on'); } catch (e) {}
     try { const bl = $('#balLine'); bl.style.display = r.unlimited ? 'none' : 'block'; bl.innerHTML = 'На балансе ' + ed(me.free_left) + ' · <u>пакеты и цены</u>'; } catch (e) {}
     $('#rankCaps').innerHTML = ln.map(esc).join('<br>');
@@ -1554,7 +1559,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     const again = $('#hAgain');
     if (again) again.onclick = async () => {
       if (edits.some(e => e.status === 'queued' || e.status === 'rendering')) return toast('Один ролик уже монтируется — дождись его');
-      try { await api('api/edits', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ track_id: done.track_id, mode: done.params.mode, bw: done.params.bw, case: done.params.case || '', anim: done.params.anim || 'fade', invert: !!done.params.invert, web: !!done.params.web, top: done.params.top || '', grade: done.params.grade || '', footage: done.params.footage }) });
+      try { await api('api/edits', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ track_id: done.track_id, mode: done.params.mode, bw: done.params.bw, case: done.params.case || '', anim: done.params.anim || 'fade', invert: !!done.params.invert, web: !!done.params.web, shape: done.params.shape || '', shape_color: done.params.shape_color || 'E3001B', top: done.params.top || '', grade: done.params.grade || '', footage: done.params.footage }) });
         toast('Монтируем новый вариант — придёт в бот'); loadEdits(); loadMe().catch(() => {}); } catch (e) { toast(e.message); }
     };
     $('#pSub').textContent = tracks.length + ' ' + plural(tracks.length, 'трек', 'трека', 'треков') + ' · ' + ed(edits.filter(e => e.status === 'done').length);
@@ -1935,7 +1940,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     mountBtn.disabled = true; mountBtn.style.opacity = .6; mountBtn.textContent = 'Отправляем…'; mountMsg.textContent = '';
     try {
       await api('api/edits', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ track_id: selTrack, mode, shift: shiftV, bw: $('#bw').classList.contains('on'), case: curCase(), anim: curAnim(), invert: $('#inv').classList.contains('on'), web: webOk() && $('#web').classList.contains('on'), top: ($('#topTxt').value || '').trim(), grade: curGrade(), color: selColor, footage: selFoot, clips: selClips, font: selKind === 'cover' ? (covFont || selFont) : selFont,
+        body: JSON.stringify({ track_id: selTrack, mode, shift: shiftV, bw: $('#bw').classList.contains('on'), case: curCase(), anim: curAnim(), invert: $('#inv').classList.contains('on'), web: webOk() && $('#web').classList.contains('on'), shape: (selKind !== 'cover' && shapeOk() && $('#bw').classList.contains('on')) ? selShape : '', shape_color: selShapeCol, top: ($('#topTxt').value || '').trim(), grade: curGrade(), color: selColor, footage: selFoot, clips: selClips, font: selKind === 'cover' ? (covFont || selFont) : selFont,
           ...(FR.custom || selKind === 'cover' ? { start: FR.start, length: FR.len } : {}), kind: selKind, caption: (cf.caption || 'ПРЕМЬЕРА').toUpperCase(), style: selStyle, format: selFmt, fields: cf }) });
       try { TG && TG.HapticFeedback && TG.HapticFeedback.notificationOccurred('success'); } catch (e) {}
       if (selKind !== 'cover') pushRecent();
@@ -2172,6 +2177,26 @@ $('#render').onclick = () => renderEdit().catch(err => {
   $('#colRow').addEventListener('input', e => { if (e.target.id === 'colCustom') setColor(e.target.value); });
   paintColor();
 
+  /* «Фигура»: только ранг Продюсер (и владелец), только на Ч/Б. Безлимит /pro её не открывает */
+  const SHCOLORS = ['E3001B', 'FF5A1F', 'FFD84A', '2F5BFF', '3DFFB0', 'FF8FC7', 'FFFFFF'];
+  let selShape = '', selShapeCol = 'E3001B';
+  try { selShapeCol = localStorage.getItem('le_shcol') || 'E3001B'; } catch (e) {}
+  const shapeOk = () => !!(me && ((me.owner && !window.LE_VIEWAS) || (me.rank && me.rank.caps.shape)));
+  window.shapeOk = shapeOk;
+  function paintShape() {
+    $$('#shapeSeg [data-sh]').forEach(b => b.classList.toggle('on', b.dataset.sh === selShape));
+    const custom = SHCOLORS.includes(selShapeCol) ? '' : selShapeCol;
+    $('#shapeCol').style.display = selShape ? 'flex' : 'none';
+    $('#shapeCol').innerHTML = SHCOLORS.map(c => `<button data-shc="${c}" aria-label="#${c}" style="width:34px;height:34px;border-radius:4px;background:#${c};border:2px solid ${c === selShapeCol ? 'var(--acc)' : '#3A3A40'}"></button>`).join('')
+      + `<label style="position:relative;width:34px;height:34px;border-radius:4px;border:2px ${custom ? 'solid var(--acc)' : 'dashed #3A3A40'};display:flex;align-items:center;justify-content:center;font-size:18px;background:${custom ? '#' + custom : 'transparent'}">${custom ? '' : '+'}<input type="color" id="shCustom" value="#${custom || 'E3001B'}" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>`;
+  }
+  function setShape(k) { selShape = k || ''; if (selShape && window.setGradeBW) window.setGradeBW(); paintShape(); }
+  function setShapeCol(c) { selShapeCol = c.replace('#', '').toUpperCase(); try { localStorage.setItem('le_shcol', selShapeCol); } catch (e) {} paintShape(); }
+  $('#shapeSeg').onclick = e => { const b = e.target.closest('[data-sh]'); if (!b) return; if (b.dataset.sh && !shapeOk()) return toast('Фигура доступна на ранге Продюсер'); setShape(b.dataset.sh); };
+  $('#shapeCol').onclick = e => { const b = e.target.closest('[data-shc]'); if (b) setShapeCol(b.dataset.shc); };
+  $('#shapeCol').addEventListener('input', e => { if (e.target.id === 'shCustom') setShapeCol(e.target.value); });
+  paintShape();
+
   const curAnim = () => (($('#animSeg .on') || {}).dataset || {}).a || 'blur';
   $('#animSeg').onclick = e => { const b = e.target.closest('[data-a]'); if (b) $$('#animSeg .tog').forEach(x => x.classList.toggle('on', x === b)); };
   $('#inv').onclick = () => $('#inv').classList.toggle('on');
@@ -2180,6 +2205,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   const presetOk = k => !!(me && ((me.owner && !window.LE_VIEWAS) || me.pro_until || (me.rank && me.rank.caps.presets.indexOf(k) >= 0)));
   window.paintLocks = () => {
     try { $('#web').classList.toggle('locked', !capOk('web')); } catch (e) {}
+    try { $$('#shapeSeg [data-sh]').forEach(b => b.classList.toggle('locked', !!b.dataset.sh && !shapeOk())); if (!shapeOk() && selShape) setShape(''); } catch (e) {}
     try { const kb = $('#kindSeg [data-k="cover"]'); kb.classList.toggle('locked', !capOk('anim')); } catch (e) {}
     try { $$('#presetRow [data-pr]').forEach(b => b.classList.toggle('locked', !presetOk(b.dataset.pr))); } catch (e) {}
     try { const fl = $('#fontChips label[for="fontFile"]'); if (fl) fl.classList.toggle('locked', !capOk('fonts')); } catch (e) {}
@@ -2191,7 +2217,8 @@ $('#render').onclick = () => renderEdit().catch(err => {
   const GBTN = () => $$('[data-g]');
   const setG = g => GBTN().forEach(b => b.classList.toggle('on', b.dataset.g === g));
   const curGrade = () => { const b = GBTN().find(x => x.classList.contains('on')); const g = b ? b.dataset.g : ''; return g === 'bw' ? '' : g; };
-  GBTN().forEach(b => b.onclick = () => setG(b.dataset.g));
+  GBTN().forEach(b => b.onclick = () => { setG(b.dataset.g); if (b.dataset.g !== 'bw' && selShape) setShape(''); });   // фигура живёт только на Ч/Б
+  window.setGradeBW = () => setG('bw');
   const gSync = () => { if (!GBTN().some(b => b.classList.contains('on'))) setG(''); };
   const curCase = () => (($('#caseSeg .on') || {}).dataset || {}).case || '';
   $('#caseSeg').onclick = e => { const b = e.target.closest('[data-case]'); if (b) $$('#caseSeg .tog').forEach(x => x.classList.toggle('on', x === b)); };
@@ -2199,7 +2226,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   $('#shM').onclick = () => { shiftV = Math.max(-0.6, Math.round((shiftV - 0.1) * 10) / 10); shRe(); };
   $('#shP').onclick = () => { shiftV = Math.min(0.6, Math.round((shiftV + 0.1) * 10) / 10); shRe(); };
   $('#modeSeg').onclick = e => { const b = e.target.closest('[data-m]'); if (b) $$('[data-m]').forEach(x => x.classList.toggle('on', x === b)); };
-  const curStyleObj = () => ({ case: curCase(), anim: curAnim(), invert: $('#inv').classList.contains('on'), web: $('#web').classList.contains('on'), grade: curGrade(), font: selFont, color: selColor, foot: selFoot, bw: $('#bw').classList.contains('on'), mode: ($('[data-m].on') || {}).dataset?.m || 'line' });
+  const curStyleObj = () => ({ case: curCase(), anim: curAnim(), invert: $('#inv').classList.contains('on'), web: $('#web').classList.contains('on'), grade: curGrade(), font: selFont, color: selColor, foot: selFoot, bw: $('#bw').classList.contains('on'), shape: selShape, shapeCol: selShapeCol, mode: ($('[data-m].on') || {}).dataset?.m || 'line' });
   function applyStyleObj(o) {
     const fnt = fonts.find(f => f.key === o.font) || (o.fontRx && fonts.find(f => o.fontRx.test(f.name)));   // свои шрифты артиста находим по названию
     if (fnt) { o = Object.assign({}, o, { font: fnt.key }); selFont = o.font; try { localStorage.setItem('le_font', selFont); } catch (e) {} $$('#fontChips [data-fn]').forEach(c => c.classList.toggle('on', c.dataset.fn === selFont)); }
@@ -2209,6 +2236,8 @@ $('#render').onclick = () => renderEdit().catch(err => {
     $('#inv').classList.toggle('on', !!o.invert); $('#web').classList.toggle('on', !!o.web); 
     if (o.mode) $$('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === o.mode));
     setG(o.bw ? 'bw' : (o.grade || ''));
+    if (o.shapeCol) setShapeCol(o.shapeCol);
+    setShape(o.bw && o.shape && shapeOk() ? o.shape : '');
     if (o.foot) { selFoot = o.foot; loadFoot().catch(() => {}); }
   }
   const PRESETS = {
