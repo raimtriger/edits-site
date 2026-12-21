@@ -1971,9 +1971,11 @@ $('#render').onclick = () => renderEdit().catch(err => {
      Источник — GET /api/cover/styles (server/engine/cover_styles.py). Если сервер ещё старый — вшитый минимум, экран не ломается. */
   const COVER_FALLBACK = {
     formats: [{ id: '9x16', title: 'Reels · Shorts', ratio: '9:16', w: 1080, h: 1920, hint: 'Instagram Reels, YouTube Shorts, TikTok, VK Клипы' }],
-    fields: { caption: { label: 'Надпись', default: 'ПРЕМЬЕРА', max: 24, upper: true } },
-    styles: [{ id: 'premiere_classic', title: 'Классика', tag: 'Премьера', desc: 'Обложка влетает с 3D-поворотом, пульсирует под бит, надпись набирается по буквам.',
-      fields: ['caption'], formats: { '9x16': 'ready' }, preview: null }],
+    fields: { caption: { label: 'Надпись', default: 'ПРЕМЬЕРА', max: 24, upper: true }, title: { label: 'Название', max: 40, from_track: 'title' }, artist: { label: 'Артист', max: 40, from_track: 'artist' },
+      back: { label: 'Оборот монеты', type: 'choice', default: 'metal', options: [{ id: 'metal', label: 'Металл' }, { id: 'black', label: 'Чёрный' }, { id: 'cover', label: 'Цвет обложки' }] } },
+    styles: [['premiere_classic', 'Классика', '15 секунд', ['caption']], ['premiere_side', 'Миниатюра', '15 секунд', ['caption']], ['coin', 'Монета', '15 секунд', ['caption', 'title', 'artist', 'back']],
+      ['card', 'Сияние', '15 секунд', ['title', 'artist']], ['premiere_plakat', 'Плакат', '15 секунд', ['caption']], ['premiere_karaoke', 'Караоке', '40 секунд', []], ['karaoke_big', 'Караоке · крупно', '40 секунд', []]]
+      .map(([id, title, tag, fields]) => ({ id, title, tag, desc: '', fields, formats: { '9x16': 'ready' }, preview: null })),
     default: { style: 'premiere_classic', format: '9x16' } };
   let covFont = ''; try { covFont = localStorage.getItem('le_covfont') || ''; } catch (e) {}
   /* примеры: реальные рендеры (без звука, ~8 с), чтобы человек видел, что получит. Обложка и текст в примере — демонстрационные */
@@ -1986,7 +1988,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     premiere_karaoke: { '9x16': 'previews/kar_9x16.mp4', '16x9': 'previews/kar_16x9.mp4' },
     karaoke_big: { '9x16': 'previews/karbig_9x16.mp4', '16x9': 'previews/karbig_16x9.mp4' } };
   const pvSrc = (sid, fid, fb) => ((COVER_PV[sid] && COVER_PV[sid][fid]) || (typeof fb === 'string' ? fb : null));
-  const pvVideo = src => `<video src="${esc(src)}?v=1211" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback" onloadeddata="this.classList.add('rdy')" onplaying="this.classList.add('rdy')"></video>`;
+  const pvVideo = src => `<video src="${esc(src)}?v=1221" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback" onloadeddata="this.classList.add('rdy')" onplaying="this.classList.add('rdy')"></video>`;
   let covReg = COVER_FALLBACK, selStyle = COVER_FALLBACK.default.style, selFmt = COVER_FALLBACK.default.format;
   try { selStyle = localStorage.getItem('le_cstyle2') || selStyle; selFmt = localStorage.getItem('le_cfmt') || selFmt; } catch (e) {}
   const covVals = {};                                   // что пользователь уже набрал — не теряется при смене стиля
@@ -2078,7 +2080,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   function openPv(src) {
     const o = document.createElement('div');
     o.style.cssText = 'position:fixed;inset:0;z-index:99;background:#000d;display:flex;align-items:center;justify-content:center;padding:16px';
-    o.innerHTML = `<video src="${esc(src)}?v=1211" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback" style="max-width:100%;max-height:100%;border-radius:14px;pointer-events:none;-webkit-touch-callout:none"></video><span style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 70px);right:18px;width:40px;height:40px;border-radius:50%;background:#000a;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center">✕</span>`;
+    o.innerHTML = `<video src="${esc(src)}?v=1221" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback" style="max-width:100%;max-height:100%;border-radius:14px;pointer-events:none;-webkit-touch-callout:none"></video><span style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 70px);right:18px;width:40px;height:40px;border-radius:50%;background:#000a;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center">✕</span>`;
     o.onclick = () => o.remove(); document.body.appendChild(o);
   }
   $('#styleRow').onclick = e => { const b = e.target.closest('[data-sty]'); if (!b) return;
