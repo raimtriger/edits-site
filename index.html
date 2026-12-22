@@ -2194,7 +2194,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   }
   function setShape(k) { selShape = k || ''; if (selShape && window.setGradeBW) window.setGradeBW(); paintShape(); }
   function setShapeCol(c) { selShapeCol = c.replace('#', '').toUpperCase(); try { localStorage.setItem('le_shcol', selShapeCol); } catch (e) {} paintShape(); }
-  $('#shapeSeg').onclick = e => { const b = e.target.closest('[data-sh]'); if (!b) return; if (b.dataset.sh && !shapeOk()) return toast('Фигура доступна на ранге Продюсер'); setShape(b.dataset.sh); };
+  $('#shapeSeg').onclick = e => { const b = e.target.closest('[data-sh]'); if (!b) return; if (b.dataset.sh && !shapeOk()) return toast('Фигура доступна на ранге Продюсер'); const was = selShape; setShape(b.dataset.sh); if (b.dataset.sh && !was) $('#noTxt').classList.add('on'); };
   $('#shapeCol').onclick = e => { const b = e.target.closest('[data-shc]'); if (b) setShapeCol(b.dataset.shc); };
   $('#shapeCol').addEventListener('input', e => { if (e.target.id === 'shCustom') setShapeCol(e.target.value); });
   paintShape();
