@@ -1962,6 +1962,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     const cov = selKind === 'cover';
     try { paintFontChips(); } catch (e) {} try { $$('#fontChips [data-fn]').forEach(c => c.classList.toggle('on', c.dataset.fn === actFont())); $('#fontHint').textContent = fontHintTxt(); } catch (e) {}
     $('#gradeBlock').style.display = cov ? 'none' : 'flex';
+    $('#shapeBlock').style.display = cov ? 'none' : 'flex';   // фигура только для эдитов, у анимаций её нет
     footBlock.style.display = cov ? 'none' : ''; modeBlock.style.display = cov ? 'none' : ''; $('#tplBlock').style.setProperty('display', cov ? 'none' : 'flex', 'important');
     $('#coverBox').style.setProperty('display', cov ? 'flex' : 'none', 'important');
     $('#presetBlock').style.setProperty('display', cov ? 'none' : 'flex', 'important');
