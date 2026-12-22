@@ -487,7 +487,7 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
     <div class="live-only" style="flex-direction:column;gap:8px;margin-top:6px"><span class="lbl">Цвет текста</span>
       <div id="colRow" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"></div>
       <div class="mute" id="colHint" style="font-size:12px;min-height:16px"></div>
-      <div class="grid3"><button class="tog" id="inv">Инверсия</button><button class="tog" id="web">Паутинка</button><span></span></div>
+      <div class="grid3"><button class="tog" id="inv">Инверсия</button><button class="tog" id="web">Паутинка</button><button class="tog" id="noTxt">Без субтитров</button></div>
       <div class="mute" style="font-size:12px">Инверсия: под буквами цвета кадра переворачиваются. Паутинка: тонкие линии и рамки следят за точками в кадре, рендер дольше.</div>
       <span class="lbl" style="margin-top:6px">Подпись сверху</span>
       <input id="topTxt" maxlength="40" autocomplete="off" placeholder="Например: новый трек уже на всех площадках" style="height:46px;border-radius:12px;background:var(--card);color:var(--fg);padding:0 12px;font:inherit;width:100%;box-sizing:border-box">
@@ -1559,7 +1559,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     const again = $('#hAgain');
     if (again) again.onclick = async () => {
       if (edits.some(e => e.status === 'queued' || e.status === 'rendering')) return toast('Один ролик уже монтируется — дождись его');
-      try { await api('api/edits', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ track_id: done.track_id, mode: done.params.mode, bw: done.params.bw, case: done.params.case || '', anim: done.params.anim || 'fade', invert: !!done.params.invert, web: !!done.params.web, shape: done.params.shape || '', shape_color: done.params.shape_color || 'E3001B', top: done.params.top || '', grade: done.params.grade || '', footage: done.params.footage }) });
+      try { await api('api/edits', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ track_id: done.track_id, mode: done.params.mode, bw: done.params.bw, case: done.params.case || '', anim: done.params.anim || 'fade', invert: !!done.params.invert, notext: !!done.params.notext, web: !!done.params.web, shape: done.params.shape || '', shape_color: done.params.shape_color || 'E3001B', top: done.params.top || '', grade: done.params.grade || '', footage: done.params.footage }) });
         toast('Монтируем новый вариант — придёт в бот'); loadEdits(); loadMe().catch(() => {}); } catch (e) { toast(e.message); }
     };
     $('#pSub').textContent = tracks.length + ' ' + plural(tracks.length, 'трек', 'трека', 'треков') + ' · ' + ed(edits.filter(e => e.status === 'done').length);
@@ -1940,7 +1940,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     mountBtn.disabled = true; mountBtn.style.opacity = .6; mountBtn.textContent = 'Отправляем…'; mountMsg.textContent = '';
     try {
       await api('api/edits', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ track_id: selTrack, mode, shift: shiftV, bw: $('#bw').classList.contains('on'), case: curCase(), anim: curAnim(), invert: $('#inv').classList.contains('on'), web: webOk() && $('#web').classList.contains('on'), shape: (selKind !== 'cover' && shapeOk() && $('#bw').classList.contains('on')) ? selShape : '', shape_color: selShapeCol, top: ($('#topTxt').value || '').trim(), grade: curGrade(), color: selColor, footage: selFoot, clips: selClips, font: selKind === 'cover' ? (covFont || selFont) : selFont,
+        body: JSON.stringify({ track_id: selTrack, mode, shift: shiftV, bw: $('#bw').classList.contains('on'), case: curCase(), anim: curAnim(), invert: $('#inv').classList.contains('on'), notext: selKind !== 'cover' && $('#noTxt').classList.contains('on'), web: webOk() && $('#web').classList.contains('on'), shape: (selKind !== 'cover' && shapeOk() && $('#bw').classList.contains('on')) ? selShape : '', shape_color: selShapeCol, top: ($('#topTxt').value || '').trim(), grade: curGrade(), color: selColor, footage: selFoot, clips: selClips, font: selKind === 'cover' ? (covFont || selFont) : selFont,
           ...(FR.custom || selKind === 'cover' ? { start: FR.start, length: FR.len } : {}), kind: selKind, caption: (cf.caption || 'ПРЕМЬЕРА').toUpperCase(), style: selStyle, format: selFmt, fields: cf }) });
       try { TG && TG.HapticFeedback && TG.HapticFeedback.notificationOccurred('success'); } catch (e) {}
       if (selKind !== 'cover') pushRecent();
@@ -1962,6 +1962,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     const cov = selKind === 'cover';
     try { paintFontChips(); } catch (e) {} try { $$('#fontChips [data-fn]').forEach(c => c.classList.toggle('on', c.dataset.fn === actFont())); $('#fontHint').textContent = fontHintTxt(); } catch (e) {}
     $('#gradeBlock').style.display = cov ? 'none' : 'flex';
+    $('#noTxt').style.visibility = cov ? 'hidden' : '';
     $('#shapeBlock').style.display = cov ? 'none' : 'flex';   // фигура только для эдитов, у анимаций её нет
     footBlock.style.display = cov ? 'none' : ''; modeBlock.style.display = cov ? 'none' : ''; $('#tplBlock').style.setProperty('display', cov ? 'none' : 'flex', 'important');
     $('#coverBox').style.setProperty('display', cov ? 'flex' : 'none', 'important');
@@ -2201,6 +2202,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   const curAnim = () => (($('#animSeg .on') || {}).dataset || {}).a || 'blur';
   $('#animSeg').onclick = e => { const b = e.target.closest('[data-a]'); if (b) $$('#animSeg .tog').forEach(x => x.classList.toggle('on', x === b)); };
   $('#inv').onclick = () => $('#inv').classList.toggle('on');
+  $('#noTxt').onclick = () => $('#noTxt').classList.toggle('on');
   $('#topTxt').oninput = () => { $('#topCnt').textContent = $('#topTxt').value.length; };
   const capOk = k => !!(me && ((me.owner && !window.LE_VIEWAS) || me.pro_until || (me.rank && me.rank.caps[k])));
   const presetOk = k => !!(me && ((me.owner && !window.LE_VIEWAS) || me.pro_until || (me.rank && me.rank.caps.presets.indexOf(k) >= 0)));
@@ -2227,14 +2229,14 @@ $('#render').onclick = () => renderEdit().catch(err => {
   $('#shM').onclick = () => { shiftV = Math.max(-0.6, Math.round((shiftV - 0.1) * 10) / 10); shRe(); };
   $('#shP').onclick = () => { shiftV = Math.min(0.6, Math.round((shiftV + 0.1) * 10) / 10); shRe(); };
   $('#modeSeg').onclick = e => { const b = e.target.closest('[data-m]'); if (b) $$('[data-m]').forEach(x => x.classList.toggle('on', x === b)); };
-  const curStyleObj = () => ({ case: curCase(), anim: curAnim(), invert: $('#inv').classList.contains('on'), web: $('#web').classList.contains('on'), grade: curGrade(), font: selFont, color: selColor, foot: selFoot, bw: $('#bw').classList.contains('on'), shape: selShape, shapeCol: selShapeCol, mode: ($('[data-m].on') || {}).dataset?.m || 'line' });
+  const curStyleObj = () => ({ case: curCase(), anim: curAnim(), invert: $('#inv').classList.contains('on'), notext: $('#noTxt').classList.contains('on'), web: $('#web').classList.contains('on'), grade: curGrade(), font: selFont, color: selColor, foot: selFoot, bw: $('#bw').classList.contains('on'), shape: selShape, shapeCol: selShapeCol, mode: ($('[data-m].on') || {}).dataset?.m || 'line' });
   function applyStyleObj(o) {
     const fnt = fonts.find(f => f.key === o.font) || (o.fontRx && fonts.find(f => o.fontRx.test(f.name)));   // свои шрифты артиста находим по названию
     if (fnt) { o = Object.assign({}, o, { font: fnt.key }); selFont = o.font; try { localStorage.setItem('le_font', selFont); } catch (e) {} $$('#fontChips [data-fn]').forEach(c => c.classList.toggle('on', c.dataset.fn === selFont)); }
     setColor(o.color || 'FFFFFF');
     $$('#caseSeg .tog').forEach(x => x.classList.toggle('on', x.dataset.case === (o.case || '')));
     $$('#animSeg .tog').forEach(x => x.classList.toggle('on', x.dataset.a === (['blur','type','letters','stretch','wipe','flash','glitch','smooth','zoomin','wobble','pulse','alarm'].includes(o.anim) ? o.anim : 'blur')));
-    $('#inv').classList.toggle('on', !!o.invert); $('#web').classList.toggle('on', !!o.web); 
+    $('#inv').classList.toggle('on', !!o.invert); $('#noTxt').classList.toggle('on', !!o.notext); $('#web').classList.toggle('on', !!o.web); 
     if (o.mode) $$('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === o.mode));
     setG(o.bw ? 'bw' : (o.grade || ''));
     if (o.shapeCol) setShapeCol(o.shapeCol);
