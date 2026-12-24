@@ -476,6 +476,11 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
     <div class="grid3" style="grid-template-columns:repeat(4,1fr)" id="shapeSeg"><button class="tog on" data-sh="">Нет</button><button class="tog" data-sh="square" aria-label="Квадрат"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" fill="currentColor"/></svg></button><button class="tog" data-sh="circle" aria-label="Круг"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="currentColor"/></svg></button><button class="tog" data-sh="triangle" aria-label="Треугольник"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M11 2L20.5 18.5H1.5Z" fill="currentColor"/></svg></button></div>
     <div id="shapeCol" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"></div>
     <div class="mute" id="shapeHint" style="font-size:12px">По центру кадра, под текстом. Внутри фигуры тёмное (птицы, силуэты) становится белым, остальное её цветом. Работает на Ч/Б: включит его сам. Ранг Продюсер.</div></div>
+  <div id="labBlock" style="display:none;flex-direction:column;gap:8px;margin-top:16px;padding:12px;border:2px dashed #111;border-radius:6px"><span class="lbl">Лаборатория · Продюсер</span>
+    <div class="mute" style="font-size:12px;margin-top:-4px">Новые функции раньше всех. Ещё обкатываем: если что-то вышло криво, напиши в бот.</div>
+    <span class="mute" style="font-size:13px;margin-top:4px">Монтаж</span>
+    <div class="grid3" style="grid-template-columns:1fr 1fr" id="paceSeg"><button class="tog on" data-pace="">Ровно</button><button class="tog" data-pace="beat">Разгон</button></div>
+    <div class="mute" style="font-size:12px">Разгон: склейки на долях трека. В тихих местах план держится дольше, в громких чаще, перед ударом склейки ускоряются до двух кадров, на ударе вспышка и тряска. Рендер чуть дольше.</div></div>
   <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><span class="lbl">Текст</span>
     <div class="grid3" style="grid-template-columns:1fr 1fr;gap:8px" id="modeSeg"><button class="tog on" data-m="line">Строкой</button><button class="tog" data-m="word">По слову</button></div>
     <div style="display:flex;align-items:center;gap:8px"><span class="mute" style="font-size:13px;flex:1">Сдвиг текста относительно голоса</span><button class="tog" id="shM" style="width:44px;flex:none">−</button><b id="shV" style="width:62px;text-align:center">0 с</b><button class="tog" id="shP" style="width:44px;flex:none">+</button></div>
@@ -1355,9 +1360,9 @@ $('#render').onclick = () => renderEdit().catch(err => {
   }
   const RK = ['Начинающий', 'Артист', 'Автор', 'Звезда', 'Продюсер', 'Основатель'], RKEY = ['newbie', 'artist', 'author', 'star', 'producer', 'founder'];
   const ALLP = ['classic', 'cyan', 'invert', 'bw'];
-  const PCAPS = { newbie: { anim: false, fonts: false, auto: false, web: false, shape: false, presets: ['classic', 'bw'], no_wm: false, tracks: 1, discount: 0 }, artist: { anim: false, fonts: false, auto: false, web: false, shape: false, presets: ALLP, no_wm: true, tracks: 3, discount: 10 },
-    author: { anim: true, fonts: true, auto: false, web: false, shape: false, presets: ALLP, no_wm: true, tracks: 7, discount: 20 }, star: { anim: true, fonts: true, auto: true, web: true, shape: false, presets: ALLP, no_wm: true, tracks: 10, discount: 30 },
-    producer: { anim: true, fonts: true, auto: true, web: true, shape: true, presets: ALLP, no_wm: true, tracks: 15, discount: 30, unlimited: true }, founder: { anim: true, fonts: true, auto: true, web: true, shape: true, presets: ALLP, no_wm: true, tracks: null, discount: 0, unlimited: true } };
+  const PCAPS = { newbie: { anim: false, fonts: false, auto: false, web: false, shape: false, lab: false, presets: ['classic', 'bw'], no_wm: false, tracks: 1, discount: 0 }, artist: { anim: false, fonts: false, auto: false, web: false, shape: false, lab: false, presets: ALLP, no_wm: true, tracks: 3, discount: 10 },
+    author: { anim: true, fonts: true, auto: false, web: false, shape: false, lab: false, presets: ALLP, no_wm: true, tracks: 7, discount: 20 }, star: { anim: true, fonts: true, auto: true, web: true, shape: false, lab: false, presets: ALLP, no_wm: true, tracks: 10, discount: 30 },
+    producer: { anim: true, fonts: true, auto: true, web: true, shape: true, lab: true, presets: ALLP, no_wm: true, tracks: 15, discount: 30, unlimited: true }, founder: { anim: true, fonts: true, auto: true, web: true, shape: true, lab: true, presets: ALLP, no_wm: true, tracks: null, discount: 0, unlimited: true } };
   const NEXTP = { newbie: [25, 1, 1], artist: [40, 3000, 5], author: [50, 10000, 20], star: [60, 20000, 50] };
   let realRank = null;
   function viewAsInit() {
@@ -1394,6 +1399,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     if (!c.anim) ln.push('Анимации и караоке открываются с ранга Автор');
     if (!c.web) ln.push('Паутинка в эдитах открывается с ранга Звезда');
     if (!c.shape) ln.push('Фигура в ч/б эдитах доступна на ранге Продюсер');
+    if (!c.lab) ln.push('Лаборатория (новые функции раньше всех) на ранге Продюсер');
     try { const wb = $('#web'), wok = !!((me.owner && !window.LE_VIEWAS) || me.pro_until || c.web); if (wb && !wok) wb.classList.remove('on'); } catch (e) {}
     try { const bl = $('#balLine'); bl.style.display = r.unlimited ? 'none' : 'block'; bl.innerHTML = 'На балансе ' + ed(me.free_left) + ' · <u>пакеты и цены</u>'; } catch (e) {}
     $('#rankCaps').innerHTML = ln.map(esc).join('<br>');
@@ -1559,7 +1565,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     const again = $('#hAgain');
     if (again) again.onclick = async () => {
       if (edits.some(e => e.status === 'queued' || e.status === 'rendering')) return toast('Один ролик уже монтируется — дождись его');
-      try { await api('api/edits', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ track_id: done.track_id, mode: done.params.mode, bw: done.params.bw, case: done.params.case || '', anim: done.params.anim || 'fade', invert: !!done.params.invert, notext: !!done.params.notext, web: !!done.params.web, shape: done.params.shape || '', shape_color: done.params.shape_color || 'E3001B', top: done.params.top || '', grade: done.params.grade || '', footage: done.params.footage }) });
+      try { await api('api/edits', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ track_id: done.track_id, mode: done.params.mode, bw: done.params.bw, case: done.params.case || '', anim: done.params.anim || 'fade', invert: !!done.params.invert, notext: !!done.params.notext, web: !!done.params.web, shape: done.params.shape || '', shape_color: done.params.shape_color || 'E3001B', pace: done.params.pace || '', top: done.params.top || '', grade: done.params.grade || '', footage: done.params.footage }) });
         toast('Монтируем новый вариант — придёт в бот'); loadEdits(); loadMe().catch(() => {}); } catch (e) { toast(e.message); }
     };
     $('#pSub').textContent = tracks.length + ' ' + plural(tracks.length, 'трек', 'трека', 'треков') + ' · ' + ed(edits.filter(e => e.status === 'done').length);
@@ -1940,7 +1946,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     mountBtn.disabled = true; mountBtn.style.opacity = .6; mountBtn.textContent = 'Отправляем…'; mountMsg.textContent = '';
     try {
       await api('api/edits', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ track_id: selTrack, mode, shift: shiftV, bw: $('#bw').classList.contains('on'), case: curCase(), anim: curAnim(), invert: $('#inv').classList.contains('on'), notext: selKind !== 'cover' && $('#noTxt').classList.contains('on'), web: webOk() && $('#web').classList.contains('on'), shape: (selKind !== 'cover' && shapeOk() && $('#bw').classList.contains('on')) ? selShape : '', shape_color: selShapeCol, top: ($('#topTxt').value || '').trim(), grade: curGrade(), color: selColor, footage: selFoot, clips: selClips, font: selKind === 'cover' ? (covFont || selFont) : selFont,
+        body: JSON.stringify({ track_id: selTrack, mode, shift: shiftV, bw: $('#bw').classList.contains('on'), case: curCase(), anim: curAnim(), invert: $('#inv').classList.contains('on'), notext: selKind !== 'cover' && $('#noTxt').classList.contains('on'), web: webOk() && $('#web').classList.contains('on'), shape: (selKind !== 'cover' && shapeOk() && $('#bw').classList.contains('on')) ? selShape : '', shape_color: selShapeCol, pace: selKind !== 'cover' ? curPace() : '', top: ($('#topTxt').value || '').trim(), grade: curGrade(), color: selColor, footage: selFoot, clips: selClips, font: selKind === 'cover' ? (covFont || selFont) : selFont,
           ...(FR.custom || selKind === 'cover' ? { start: FR.start, length: FR.len } : {}), kind: selKind, caption: (cf.caption || 'ПРЕМЬЕРА').toUpperCase(), style: selStyle, format: selFmt, fields: cf }) });
       try { TG && TG.HapticFeedback && TG.HapticFeedback.notificationOccurred('success'); } catch (e) {}
       if (selKind !== 'cover') pushRecent();
@@ -1979,9 +1985,10 @@ $('#render').onclick = () => renderEdit().catch(err => {
   const COVER_FALLBACK = {
     formats: [{ id: '9x16', title: 'Reels · Shorts', ratio: '9:16', w: 1080, h: 1920, hint: 'Instagram Reels, YouTube Shorts, TikTok, VK Клипы' }],
     fields: { caption: { label: 'Надпись', default: 'ПРЕМЬЕРА', max: 24, upper: true }, title: { label: 'Название', max: 40, from_track: 'title' }, artist: { label: 'Артист', max: 40, from_track: 'artist' },
+      subtitle: { label: 'Подзаголовок', default: '', placeholder: '(prod. by …)', max: 40 }, label: { label: 'Лейбл', default: '', placeholder: 'LUDUS', max: 20, upper: true },
       back: { label: 'Оборот монеты', type: 'choice', default: 'metal', options: [{ id: 'metal', label: 'Металл' }, { id: 'black', label: 'Чёрный' }, { id: 'cover', label: 'Цвет обложки' }] } },
     styles: [['premiere_classic', 'Классика', '15 секунд', ['caption']], ['premiere_side', 'Миниатюра', '15 секунд', ['caption']], ['coin', 'Монета', '15 секунд', ['caption', 'title', 'artist', 'back']],
-      ['card', 'Сияние', '15 секунд', ['title', 'artist']], ['premiere_plakat', 'Плакат', '15 секунд', ['caption']], ['premiere_karaoke', 'Караоке', '40 секунд', []], ['karaoke_big', 'Караоке · крупно', '40 секунд', []]]
+      ['card', 'Сияние', '15 секунд', ['title', 'artist']], ['release', 'Релиз', '15 секунд', ['caption', 'title', 'subtitle', 'artist', 'label']], ['premiere_plakat', 'Плакат', '15 секунд', ['caption']], ['premiere_karaoke', 'Караоке', '40 секунд', []], ['karaoke_big', 'Караоке · крупно', '40 секунд', []]]
       .map(([id, title, tag, fields]) => ({ id, title, tag, desc: '', fields, formats: { '9x16': 'ready' }, preview: null })),
     default: { style: 'premiere_classic', format: '9x16' } };
   let covFont = ''; try { covFont = localStorage.getItem('le_covfont') || ''; } catch (e) {}
@@ -1992,10 +1999,11 @@ $('#render').onclick = () => renderEdit().catch(err => {
     premiere_plakat: { '9x16': 'previews/plakat_9x16.mp4', '16x9': 'previews/plakat_16x9.mp4' },
     coin: { '9x16': 'previews/coin_9x16.mp4', '16x9': 'previews/coin_16x9.mp4' },
     card: { '9x16': 'previews/card_9x16.mp4' },
+    release: { '9x16': 'previews/release_9x16.mp4' },
     premiere_karaoke: { '9x16': 'previews/kar_9x16.mp4', '16x9': 'previews/kar_16x9.mp4' },
     karaoke_big: { '9x16': 'previews/karbig_9x16.mp4', '16x9': 'previews/karbig_16x9.mp4' } };
   const pvSrc = (sid, fid, fb) => ((COVER_PV[sid] && COVER_PV[sid][fid]) || (typeof fb === 'string' ? fb : null));
-  const pvVideo = src => `<video src="${esc(src)}?v=1221" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback" onloadeddata="this.classList.add('rdy')" onplaying="this.classList.add('rdy')"></video>`;
+  const pvVideo = src => `<video src="${esc(src)}?v=1222" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback" onloadeddata="this.classList.add('rdy')" onplaying="this.classList.add('rdy')"></video>`;
   let covReg = COVER_FALLBACK, selStyle = COVER_FALLBACK.default.style, selFmt = COVER_FALLBACK.default.format;
   try { selStyle = localStorage.getItem('le_cstyle2') || selStyle; selFmt = localStorage.getItem('le_cfmt') || selFmt; } catch (e) {}
   const covVals = {};                                   // что пользователь уже набрал — не теряется при смене стиля
@@ -2087,7 +2095,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   function openPv(src) {
     const o = document.createElement('div');
     o.style.cssText = 'position:fixed;inset:0;z-index:99;background:#000d;display:flex;align-items:center;justify-content:center;padding:16px';
-    o.innerHTML = `<video src="${esc(src)}?v=1221" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback" style="max-width:100%;max-height:100%;border-radius:14px;pointer-events:none;-webkit-touch-callout:none"></video><span style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 70px);right:18px;width:40px;height:40px;border-radius:50%;background:#000a;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center">✕</span>`;
+    o.innerHTML = `<video src="${esc(src)}?v=1222" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback" style="max-width:100%;max-height:100%;border-radius:14px;pointer-events:none;-webkit-touch-callout:none"></video><span style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 70px);right:18px;width:40px;height:40px;border-radius:50%;background:#000a;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center">✕</span>`;
     o.onclick = () => o.remove(); document.body.appendChild(o);
   }
   $('#styleRow').onclick = e => { const b = e.target.closest('[data-sty]'); if (!b) return;
@@ -2199,6 +2207,12 @@ $('#render').onclick = () => renderEdit().catch(err => {
   $('#shapeCol').addEventListener('input', e => { if (e.target.id === 'shCustom') setShapeCol(e.target.value); });
   paintShape();
 
+  /* Лаборатория: тестовые функции только для Продюсера (и владельца); остальным блок не показываем */
+  const labOk = () => !!(me && ((me.owner && !window.LE_VIEWAS) || (me.rank && me.rank.caps.lab)));
+  const curPace = () => (labOk() && (($('#paceSeg .on') || {}).dataset || {}).pace) || '';
+  const setPace = v => $$('#paceSeg [data-pace]').forEach(b => b.classList.toggle('on', b.dataset.pace === (v || '')));
+  $('#paceSeg').onclick = e => { const b = e.target.closest('[data-pace]'); if (b) setPace(b.dataset.pace); };
+
   const curAnim = () => (($('#animSeg .on') || {}).dataset || {}).a || 'blur';
   $('#animSeg').onclick = e => { const b = e.target.closest('[data-a]'); if (b) $$('#animSeg .tog').forEach(x => x.classList.toggle('on', x === b)); };
   $('#inv').onclick = () => $('#inv').classList.toggle('on');
@@ -2208,6 +2222,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   const presetOk = k => !!(me && ((me.owner && !window.LE_VIEWAS) || me.pro_until || (me.rank && me.rank.caps.presets.indexOf(k) >= 0)));
   window.paintLocks = () => {
     try { $('#web').classList.toggle('locked', !capOk('web')); } catch (e) {}
+    try { $('#labBlock').style.display = labOk() ? 'flex' : 'none'; if (!labOk()) setPace(''); } catch (e) {}
     try { $$('#shapeSeg [data-sh]').forEach(b => b.classList.toggle('locked', !!b.dataset.sh && !shapeOk())); if (!shapeOk() && selShape) setShape(''); } catch (e) {}
     try { const kb = $('#kindSeg [data-k="cover"]'); kb.classList.toggle('locked', !capOk('anim')); } catch (e) {}
     try { $$('#presetRow [data-pr]').forEach(b => b.classList.toggle('locked', !presetOk(b.dataset.pr))); } catch (e) {}
@@ -2229,7 +2244,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   $('#shM').onclick = () => { shiftV = Math.max(-0.6, Math.round((shiftV - 0.1) * 10) / 10); shRe(); };
   $('#shP').onclick = () => { shiftV = Math.min(0.6, Math.round((shiftV + 0.1) * 10) / 10); shRe(); };
   $('#modeSeg').onclick = e => { const b = e.target.closest('[data-m]'); if (b) $$('[data-m]').forEach(x => x.classList.toggle('on', x === b)); };
-  const curStyleObj = () => ({ case: curCase(), anim: curAnim(), invert: $('#inv').classList.contains('on'), notext: $('#noTxt').classList.contains('on'), web: $('#web').classList.contains('on'), grade: curGrade(), font: selFont, color: selColor, foot: selFoot, bw: $('#bw').classList.contains('on'), shape: selShape, shapeCol: selShapeCol, mode: ($('[data-m].on') || {}).dataset?.m || 'line' });
+  const curStyleObj = () => ({ case: curCase(), anim: curAnim(), invert: $('#inv').classList.contains('on'), notext: $('#noTxt').classList.contains('on'), web: $('#web').classList.contains('on'), grade: curGrade(), font: selFont, color: selColor, foot: selFoot, bw: $('#bw').classList.contains('on'), shape: selShape, shapeCol: selShapeCol, pace: curPace(), mode: ($('[data-m].on') || {}).dataset?.m || 'line' });
   function applyStyleObj(o) {
     const fnt = fonts.find(f => f.key === o.font) || (o.fontRx && fonts.find(f => o.fontRx.test(f.name)));   // свои шрифты артиста находим по названию
     if (fnt) { o = Object.assign({}, o, { font: fnt.key }); selFont = o.font; try { localStorage.setItem('le_font', selFont); } catch (e) {} $$('#fontChips [data-fn]').forEach(c => c.classList.toggle('on', c.dataset.fn === selFont)); }
@@ -2241,6 +2256,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     setG(o.bw ? 'bw' : (o.grade || ''));
     if (o.shapeCol) setShapeCol(o.shapeCol);
     setShape(o.bw && o.shape && shapeOk() ? o.shape : '');
+    setPace(labOk() ? (o.pace || '') : '');
     if (o.foot) { selFoot = o.foot; loadFoot().catch(() => {}); }
   }
   const PRESETS = {
