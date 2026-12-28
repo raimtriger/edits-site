@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LUDUS POST · publish music videos to your own channels</title>
+<meta name="description" content="LUDUS POST publishes short music videos made by artists to their own YouTube, TikTok, VK, Instagram and Telegram accounts.">
+<style>
+:root{--bg:#fafaf7;--ink:#111;--acc:#f7c843;--mut:#6b6b66;--line:#1111}
+@media(prefers-color-scheme:dark){:root{--bg:#0e0e10;--ink:#f3f3ee;--mut:#a3a39d;--line:#fff2}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:-.02em;font-size:20px;text-decoration:none}
+nav a{margin-left:14px;font-size:14px}
+h1{font-size:clamp(28px,7vw,42px);line-height:1.1;margin:28px 0 12px;letter-spacing:-.03em}
+h1 mark{background:var(--acc);color:#111;padding:0 6px}
+h2{font-size:20px;margin:34px 0 8px}
+p,li{margin:7px 0}.mut{color:var(--mut)}a{color:inherit}
+ol.flow{padding-left:0;list-style:none;counter-reset:s}
+ol.flow li{counter-increment:s;padding:10px 0 10px 44px;position:relative;border-bottom:1px solid var(--line)}
+ol.flow li:before{content:counter(s);position:absolute;left:0;top:8px;font-weight:800;font-size:22px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.ru{border-left:3px solid var(--acc);padding:2px 0 2px 14px;margin:22px 0}
+footer{margin-top:44px;font-size:13px;color:var(--mut)}
+</style></head><body><main>
+<header><a class="logo" href="./">LUDUS POST</a><nav><a href="./">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav></header>
+<h1>Your clip goes out to <mark>your own channels</mark> on schedule</h1>
+<p>LUDUS POST is a publishing tool for musicians. An artist connects their own accounts once, and after that the videos they make (lyric edits, cover animations, live piano clips) are uploaded to those accounts at the time they choose. No copy and paste, no phone in hand at 3 pm.</p>
+<p>It started as the in-house tool for our own projects, Moneart and RAIM TRIGER, and is being opened to artists who use <a href="../about.html">LUDUS EDITS</a>, our Telegram app for making lyric videos.</p>
+
+<h2>How it works</h2>
+<ol class="flow">
+<li><b>Connect.</b> The artist signs in to YouTube (Google), TikTok or VK on the platform's own page and allows LUDUS POST to publish videos. We never see the password.</li>
+<li><b>Prepare.</b> The video comes from LUDUS EDITS or the artist sends their own file to our Telegram bot, with a title and caption.</li>
+<li><b>Check.</b> Before anything goes out, the artist gets a preview in Telegram with the exact account, title and privacy setting.</li>
+<li><b>Publish.</b> At the chosen time the server uploads the file to the selected account through the platform's official API and sends back the link.</li>
+</ol>
+
+<h2>What we ask permission for</h2>
+<table>
+<tr><th>Platform</th><th>Permission</th><th>What it is used for</th></tr>
+<tr><td>YouTube</td><td>Upload videos (<code>youtube.upload</code>)</td><td>Uploading the artist's own video to the channel they picked. We do not read, edit or delete anything else on the channel.</td></tr>
+<tr><td>TikTok</td><td>Upload or post videos</td><td>Sending the artist's video to their TikTok account, as a draft or a post, as they choose.</td></tr>
+<tr><td>VK</td><td>Video</td><td>Uploading the video to the artist's page or community they administer.</td></tr>
+</table>
+<p class="mut">Telegram and Instagram are connected through the official Telegram Bot API and Meta Graph API in the same way.</p>
+
+<h2>Who can use it</h2>
+<p>Right now LUDUS POST is open to our own projects and to invited artists. Access is given through the LUDUS EDITS bot <a href="https://t.me/luduseditsbot">@luduseditsbot</a>. If you want to try it, write to <a href="mailto:raimtriger@yandex.ru">raimtriger@yandex.ru</a>.</p>
+
+<div class="ru"><p><b>По-русски.</b> LUDUS POST выкладывает ролики артиста в его же соцсети: YouTube, TikTok, VK, Instagram, Telegram. Артист один раз подключает свои аккаунты на странице самой площадки, дальше эдиты и живые видео уходят по расписанию. Перед выкладкой приходит превью в Telegram.</p></div>
+
+<p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p>
+<footer><p>LUDUS POST is operated by individual entrepreneur Raim Khusnimardanov (Russia), INN 165717251752, OGRNIP 322169000018680. Contact: <a href="mailto:raimtriger@yandex.ru">raimtriger@yandex.ru</a>. Part of <a href="../about.html">LUDUS EDITS</a>.</p></footer></main></body></html>
