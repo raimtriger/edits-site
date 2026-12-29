@@ -1031,7 +1031,7 @@ renderLines();
 
 /* ---------- студия ---------- */
 const HINTS = {
-  edits: 'Вертикальный эдит 9:16 для Reels, TikTok, Likee и VK Клипов. Футаж меняется в такт, текст ложится сам.',
+  edits: 'Вертикальный эдит 9:16 для TikTok, Likee, Shorts и VK Клипов. Футаж меняется в такт, текст ложится сам.',
   stories: 'Сторис-караоке, пресейв со ссылкой band.link, пластинка с обложкой. Формат 1080×1920.',
   youtube: 'Lyric-видео на весь трек 16:9 и обложка для ролика. Нужен трек целиком.'
 };
@@ -1048,7 +1048,7 @@ $('#bw').onclick = e => { bw = !bw; e.currentTarget.classList.toggle('on', bw); 
 $('#mount').onclick = () => go('make');
 
 /* ---------- пак ---------- */
-const PACK = [['10 эдитов', 'Reels · TikTok · Likee · VK Клипы', 1], ['Сторис-пресейв', 'Ссылка band.link в стикере', 1],
+const PACK = [['10 эдитов', 'TikTok · Likee · Shorts · VK Клипы', 1], ['Сторис-пресейв', 'Ссылка band.link в стикере', 1],
   ['Кружок-пластинка', 'Для Telegram-канала', 0], ['Lyric-видео', 'YouTube, весь трек 16:9', 0],
   ['Шапки', 'VK · YouTube · TG-канал', 0], ['Караоке-версия', 'Минус + бегущий текст', 0], ['Живая обложка', 'Анимация для площадок и сторис', 0]];
 function renderPack() {
@@ -1983,7 +1983,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   /* ---------- обложка: форматы и стили ----------
      Источник — GET /api/cover/styles (server/engine/cover_styles.py). Если сервер ещё старый — вшитый минимум, экран не ломается. */
   const COVER_FALLBACK = {
-    formats: [{ id: '9x16', title: 'Reels · Shorts', ratio: '9:16', w: 1080, h: 1920, hint: 'Instagram Reels, YouTube Shorts, TikTok, VK Клипы' }],
+    formats: [{ id: '9x16', title: 'Shorts · Клипы', ratio: '9:16', w: 1080, h: 1920, hint: 'YouTube Shorts, TikTok, Likee, VK Клипы' }],
     fields: { caption: { label: 'Надпись', default: 'ПРЕМЬЕРА', max: 24, upper: true }, title: { label: 'Название', max: 40, from_track: 'title' }, artist: { label: 'Артист', max: 40, from_track: 'artist' },
       subtitle: { label: 'Подзаголовок', default: '', placeholder: '(prod. by …)', max: 40 }, label: { label: 'Лейбл', default: '', placeholder: 'LUDUS', max: 20, upper: true },
       back: { label: 'Оборот монеты', type: 'choice', default: 'metal', options: [{ id: 'metal', label: 'Металл' }, { id: 'black', label: 'Чёрный' }, { id: 'cover', label: 'Цвет обложки' }] } },
