@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = 'dc03e69173';
+window.LE_BUILD = 'ebd13cfdc2';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -345,6 +345,7 @@ html body .thsw button.on{outline:3px solid var(--fg);outline-offset:2px}
 #shopLegal{display:flex;flex-wrap:wrap;gap:8px 18px}
 #shopLegal a{color:var(--cta)!important;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 #tapCombo{border-radius:99px;font:700 18px var(--body);padding:2px 14px}
+#themeCard,#accCard{display:none !important}
 .cover{border:0;border-radius:14px;background-color:#C9C9CD;overflow:hidden}
 .ln .t,.ln.ch .t{background:#EBEBEB;color:#1D1D1B;font-weight:600;border-radius:10px;padding:7px 8px;width:auto;min-width:52px;text-align:center;text-decoration:none !important;border:0}
 .ln button{-webkit-tap-highlight-color:transparent;transition:background .1s,color .1s}
@@ -948,6 +949,7 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
 <script>
 /* ---------- Telegram Mini App ---------- */
 const TG = window.Telegram && Telegram.WebApp;
+try { localStorage.removeItem('le_acc'); localStorage.removeItem('le_theme'); } catch (e) {}      // выбор вида и цвета пока отключён для всех: всегда фирменный вид
 try { if (TG && TG.initData) { TG.ready(); TG.expand(); TG.setHeaderColor(localStorage.getItem('le_acc') || '#FDC50D'); TG.setBackgroundColor('#F4F4F4'); } } catch (e) {}
 document.addEventListener('focusout', () => setTimeout(() => window.scrollTo(0, 0), 80));
 /* клавиатура: прячем меню и поднимаем карточку с полем наверх */
