@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = 'cc4b045efc';
+window.LE_BUILD = '52deed2ee4';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -627,7 +627,7 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
       <span class="lbl" style="margin-top:6px">Подпись сверху</span>
       <input id="topTxt" maxlength="40" autocomplete="off" placeholder="Например: новый трек уже на всех площадках" style="height:46px;border-radius:12px;background:var(--card);color:var(--fg);padding:0 12px;font:inherit;width:100%;box-sizing:border-box">
       <div class="mute" style="font-size:12px"><span id="topCnt">0</span> из 40 знаков. Тем же шрифтом, что и текст, появляется на 2-й секунде и остаётся до конца. Паутинка эту зону не трогает.</div></div></div>
-  <div class="live-only" style="flex-direction:column;gap:8px"><span class="lbl">Шрифт</span>
+  <div class="live-only" style="flex-direction:column;gap:8px;margin-top:28px"><span class="lbl">Шрифт</span>
     <div class="mute" id="fontHint" style="font-size:12px"></div>
     <div id="fontChips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
     <input type="file" id="fontFile" class="vh">
@@ -2204,7 +2204,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
       return `<button class="fmt ${f.id === fm.id ? 'on' : ''}" data-fm="${esc(f.id)}"><i style="width:${w}px;height:${h}px"></i><b>${esc(f.ratio)}</b><span>${esc(f.title)}</span></button>`;
     }).join('');
     $('#fmtHint').textContent = fm.hint || '';
-    const r = fm.w / fm.h, thf = r >= 1 ? `width:100%;aspect-ratio:${fm.w}/${fm.h}` : `width:100%;height:100%`, thS = r >= 1 ? '' : `height:auto;aspect-ratio:${fm.w}/${fm.h}`;   // вертикальный ролик занимает всю рамку без чёрных полос
+    const r = fm.w / fm.h, thf = r >= 1 ? `width:100%;aspect-ratio:${fm.w}/${fm.h}` : `width:100%;height:100%`, thS = 'height:auto;aspect-ratio:9/16';       // рамка превью всегда 9:16, чтобы карточки были одной высоты в обоих форматах   // вертикальный ролик занимает всю рамку без чёрных полос
     const cv = tr && tr.cover_url ? `url('${A(tr.cover_url)}')` : 'linear-gradient(135deg,#3b3b8f,#c0527a)';
     const _sl = $('#styleRow').scrollLeft;
     $('#styleRow').innerHTML = stylesFor().map(x => {
