@@ -7,6 +7,13 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#FDC50D">
 <title>LUDUS EDITS</title>
+<script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
+   Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
+window.LE_BUILD = 'e46ccdd637';
+(function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
+  try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
+    if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
+    if (u.searchParams.get('_v') === v.b) return; u.searchParams.set('_v', v.b); location.replace(u.toString()); }).catch(function () {}); } catch (e) {} })();</script>
 <script src="tg.js"></script>
 <link rel="preload" as="font" type="font/woff" href="fonts/web/unbounded-400.woff" crossorigin>
 <link rel="preload" as="font" type="font/woff" href="fonts/web/inter-400.woff" crossorigin>
@@ -1115,7 +1122,7 @@ renderLines();
 
 /* ---------- студия ---------- */
 const HINTS = {
-  edits: 'Вертикальный эдит 9:16 для TikTok, Likee, Shorts и VK Клипов. Футаж меняется в такт, текст ложится сам.',
+  edits: 'Вертикальный эдит 9:16 для Reels, TikTok, Likee и VK Клипов. Футаж меняется в такт, текст ложится сам.',
   stories: 'Сторис-караоке, пресейв со ссылкой band.link, пластинка с обложкой. Формат 1080×1920.',
   youtube: 'Lyric-видео на весь трек 16:9 и обложка для ролика. Нужен трек целиком.'
 };
@@ -1132,7 +1139,7 @@ $('#bw').onclick = e => { bw = !bw; e.currentTarget.classList.toggle('on', bw); 
 $('#mount').onclick = () => go('make');
 
 /* ---------- пак ---------- */
-const PACK = [['10 эдитов', 'TikTok · Likee · Shorts · VK Клипы', 1], ['Сторис-пресейв', 'Ссылка band.link в стикере', 1],
+const PACK = [['10 эдитов', 'Reels · TikTok · Likee · VK Клипы', 1], ['Сторис-пресейв', 'Ссылка band.link в стикере', 1],
   ['Кружок-пластинка', 'Для Telegram-канала', 0], ['Lyric-видео', 'YouTube, весь трек 16:9', 0],
   ['Шапки', 'VK · YouTube · TG-канал', 0], ['Караоке-версия', 'Минус + бегущий текст', 0], ['Живая обложка', 'Анимация для площадок и сторис', 0]];
 function renderPack() {
@@ -2067,7 +2074,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   /* ---------- обложка: форматы и стили ----------
      Источник — GET /api/cover/styles (server/engine/cover_styles.py). Если сервер ещё старый — вшитый минимум, экран не ломается. */
   const COVER_FALLBACK = {
-    formats: [{ id: '9x16', title: 'Shorts · Клипы', ratio: '9:16', w: 1080, h: 1920, hint: 'YouTube Shorts, TikTok, Likee, VK Клипы' }],
+    formats: [{ id: '9x16', title: 'Reels · Shorts', ratio: '9:16', w: 1080, h: 1920, hint: 'Instagram Reels, YouTube Shorts, TikTok, VK Клипы' }],
     fields: { caption: { label: 'Надпись', default: 'ПРЕМЬЕРА', max: 24, upper: true }, title: { label: 'Название', max: 40, from_track: 'title' }, artist: { label: 'Артист', max: 40, from_track: 'artist' },
       subtitle: { label: 'Подзаголовок', default: '', placeholder: '(prod. by …)', max: 40 }, label: { label: 'Лейбл', default: '', placeholder: 'LUDUS', max: 20, upper: true },
       back: { label: 'Оборот монеты', type: 'choice', default: 'metal', options: [{ id: 'metal', label: 'Металл' }, { id: 'black', label: 'Чёрный' }, { id: 'cover', label: 'Цвет обложки' }] } },
