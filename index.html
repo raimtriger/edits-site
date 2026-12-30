@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = '952e8a282d';
+window.LE_BUILD = 'b5219d9886';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -899,9 +899,9 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
   <div class="h1">Инструменты</div>
   <span class="mute">Три штуки, которые артисту нужны каждый день. Работают прямо здесь, без загрузок.</span>
   <div class="card" style="display:flex;flex-direction:column;gap:12px;align-items:center">
-    <div class="row" style="justify-content:space-between;align-items:center;align-self:stretch"><span class="lbl" style="margin:0">Темп трека (тап)</span><button class="chip" id="bpmReset" style="display:none">Сброс</button></div>
+    <div class="row" style="justify-content:space-between;align-items:center;align-self:stretch;height:40px"><span class="lbl" style="margin:0">Темп трека (тап)</span><button class="chip" id="bpmReset" style="visibility:hidden">Сброс</button></div>
     <button class="btn acc" id="bpmTap" style="width:100%;height:120px;flex-direction:column;gap:4px"><b id="bpmNum" style="font-family:var(--display);font-size:44px;line-height:1">—</b><span id="bpmSub" style="font-size:12px;font-weight:600;opacity:.8">Жми в такт, считаю по последним ударам</span></button>
-    <span class="mute" id="bpmHalf" style="font-size:12px"></span>
+    <span class="mute" id="bpmHalf" style="font-size:12px;min-height:18px;line-height:18px"></span>
   </div>
   <div class="card" style="display:flex;flex-direction:column;gap:12px">
     <span class="lbl" style="margin:0">Метроном</span>
@@ -2930,10 +2930,11 @@ $('#render').onclick = () => renderEdit().catch(err => {
   let clickBuf = null, clickLoading = false;
   const loadClick = () => { if (clickBuf || clickLoading) return; clickLoading = true; fetch('tools/click.mp3').then(r => r.arrayBuffer()).then(ab => new Promise((res, rej) => ac().decodeAudioData(ab, res, rej))).then(b => { clickBuf = b; }).catch(() => {}); };
   const tapSound = () => { try { const c = ac(); if (c.state === 'suspended') c.resume(); if (clickBuf) { const s = c.createBufferSource(); s.buffer = clickBuf; s.connect(c.destination); s.start(0); } else { click(c.currentTime, false); loadClick(); } } catch (e) {} };
-  const bpmReset = () => { taps = []; $('#bpmNum').textContent = '—'; $('#bpmSub').textContent = 'Жми в такт, считаю по последним ударам'; $('#bpmHalf').textContent = ''; $('#bpmReset').style.display = 'none'; };
+  let tapIdle = 0;       // 5 секунд без тапа: сброс на «—»
+  const bpmReset = () => { taps = []; $('#bpmNum').textContent = '—'; $('#bpmSub').textContent = 'Жми в такт, считаю по последним ударам'; $('#bpmHalf').textContent = ''; $('#bpmReset').style.visibility = 'hidden'; clearTimeout(tapIdle); };
   $('#bpmReset').onclick = bpmReset;
   $('#bpmTap').onclick = () => {
-    tapSound(); $('#bpmReset').style.display = '';
+    tapSound(); $('#bpmReset').style.visibility = 'visible'; clearTimeout(tapIdle); tapIdle = setTimeout(bpmReset, 5000);
     const n = performance.now();
     if (taps.length && n - taps[taps.length - 1] > 2500) taps = [];
     taps.push(n); taps = taps.slice(-16);
