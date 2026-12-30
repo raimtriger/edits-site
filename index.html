@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = '3af63086cd';
+window.LE_BUILD = 'dc03e69173';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -792,7 +792,7 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
     <div id="rankName" style="font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.02em"></div>
     <div id="rankBarW" style="display:none;flex-direction:column;gap:8px">
       <div style="height:12px;border-radius:99px;overflow:hidden;background:#E1E1E1"><div id="rankBar" style="height:100%;width:0;border-radius:99px;background:#A42584"></div></div>
-      <div class="mute" id="rankNext" style="font-size:13px"></div>
+      <div id="rankNext" style="font-size:14px;display:flex;flex-direction:column;gap:12px"></div>
     </div>
     <div class="mute" id="rankCaps" style="font-size:13px"></div>
   </div>
@@ -1516,7 +1516,17 @@ $('#render').onclick = () => renderEdit().catch(err => {
     const r = me && me.rank; if (!r) return;
     window.LE_RANK = r.key; const i = RKEY.indexOf(r.key); $('#rankCard').style.display = 'flex'; $('#rankName').textContent = r.name; $('#rankStep').textContent = 'ступень ' + (i + 1) + ' из 6';
     const p = r.progress; $('#rankBarW').style.display = p ? 'flex' : 'none';
-    if (p) { $('#rankBar').style.width = p.pct + '%'; $('#rankNext').textContent = 'До ранга «' + p.next_name + '»: ' + p.pct + '%. Покупок на ' + p.bought[0] + ' из ' + p.bought[1] + ' ₽' + (p.invited[1] ? ', друзей ' + p.invited[0] + ' из ' + p.invited[1] : '') + '.' + (p.manual ? ' Продюсера выдаём после проверки.' : ''); }
+    if (p) {
+      const pc = (a, b) => b ? (a >= b ? 100 : Math.min(99, Math.floor(a / b * 100))) : 100;      // 100% только когда цель выполнена
+      const rows = [['Покупки', p.bought[0], p.bought[1], rub(p.bought[0]) + ' из ' + rub(p.bought[1])]];
+      if (p.invited[1]) rows.push(['Друзья', p.invited[0], p.invited[1], p.invited[0] + ' из ' + p.invited[1]]);
+      const parts = rows.map(r => pc(r[1], r[2]));
+      const tot = Math.floor(parts.reduce((x, y) => x + y, 0) / parts.length);
+      $('#rankBar').style.width = tot + '%';
+      $('#rankNext').innerHTML = `<div style="font-weight:700;color:var(--fg)">До ранга «${esc(p.next_name)}»: ${tot}%</div>` +
+        rows.map((r, i) => `<div><div style="display:flex;justify-content:space-between;gap:8px"><span>${r[0]}: ${r[3]}</span><b style="color:var(--fg)">${parts[i]}%</b></div><div style="height:6px;border-radius:99px;background:#E1E1E1;margin-top:5px;overflow:hidden"><div style="height:100%;width:${parts[i]}%;border-radius:99px;background:#A42584"></div></div></div>`).join('') +
+        (parts.length > 1 ? '<div style="font-size:12px">Нужно выполнить обе цели.</div>' : '') + (p.manual ? '<div style="font-size:12px">Продюсера выдаём после проверки.</div>' : '');
+    }
     const c = r.caps, ln = [];
     ln.push(r.unlimited ? 'Эдиты не списываются' : 'Баланс: ' + ed(me.free_left));
     ln.push('Скидка на пакеты: ' + (r.discount || 0) + '%');
