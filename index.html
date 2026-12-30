@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = '19584c6dac';
+window.LE_BUILD = '7b07a5e66b';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -351,11 +351,12 @@ html body .thsw button.on{outline:3px solid var(--fg);outline-offset:2px}
 .bdg.ok{background:#A42584;color:#fff}
 #startRefGo{width:calc((100% + 40px) * .72)}
 #profHead{flex-direction:row-reverse;justify-content:flex-start;text-align:right}
-#profTop .h1.druk{margin:0;flex:none;font-size:44px;padding:0 0 0 6px}
-#profHead #pName{font-family:'Onest',system-ui,sans-serif !important;font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#profHead #pSub{font-size:12px;white-space:nowrap}
+#profTop .h1.druk{margin:-6px 0 0;flex:none}
+#profHead #pName{font-family:'Onest',system-ui,sans-serif !important;font-size:14px;font-weight:700;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+#profHead #pSub{font-size:11px;white-space:nowrap}
 #profHead>div{min-width:0}
-#profHead #pAva{width:46px !important;height:46px !important}
+#profHead #pAva{width:40px !important;height:40px !important;font-size:14px !important}
+#profHead{gap:8px !important}
 #lnCoverPrev,#upCoverPrev{border:0}
 .mkh{gap:14px;font:700 17px/1 var(--body);align-items:baseline}
 .mkh b,html .mkh b{width:auto;height:auto;background:none;color:#1D1D1B;border-radius:0;font:800 44px/.9 var(--body);display:block}
