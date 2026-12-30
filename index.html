@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = 'ebd13cfdc2';
+window.LE_BUILD = 'cc4b045efc';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -1458,7 +1458,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
       $$('.pill').forEach(x => { x.dataset.go = 'shop'; x.style.cursor = 'pointer'; }); } catch (e) {}
     if (me && me.queue) { const w = me.queue.now + me.queue.waiting; $('#startQueue').textContent = w ? 'Сервер сейчас монтирует: ' + me.queue.now + ', в очереди: ' + me.queue.waiting + '. Ты не один, кто хочет эдит' : 'Сервер свободен, монтаж начнётся сразу'; }
     if (me && me.ref && me.ref.link) { $('#startRef').style.display = 'flex'; $('#startRefSub').textContent = 'Друг получит бесплатный эдит, а тебе засчитается приглашение, когда он сделает первый ролик. Засчитано друзей: ' + me.ref.counted + (me.ref.invited > me.ref.counted ? ' (ещё ' + (me.ref.invited - me.ref.counted) + ' ждут первый эдит)' : ''); }
-     $('#startSub').textContent = n ? 'Треков загружено: ' + n + '. Выберешь свой или добавишь новый.' : ''; $('#startPill').textContent = $('#homePill').textContent; };
+     $('#startSub').textContent = n ? 'Треков загружено: ' + n : ''; $('#startPill').textContent = $('#homePill').textContent; };
   $('#startGo').onclick = () => { ev('start_go'); go(tracks.length ? 'tracks' : 'upload'); };
   $('#startRefGo').onclick = () => { if (!me || !me.ref) return; ev('invite_copy'); const txt = 'Делаю эдиты на свои треки в LUDUS EDITS. Заходи, дам бесплатный эдит:'; const u = 'https://t.me/share/url?url=' + encodeURIComponent(me.ref.link) + '&text=' + encodeURIComponent(txt);
     try { if (TG && TG.openTelegramLink) return TG.openTelegramLink(u); } catch (e) {} try { navigator.clipboard.writeText(me.ref.link); toast('Ссылка скопирована'); } catch (e) { toast(me.ref.link); } };
