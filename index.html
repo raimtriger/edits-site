@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = 'fa039c3ea0';
+window.LE_BUILD = '01abb7b58c';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -515,7 +515,7 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
   <div class="h1 druk">Треки</div>
   <button class="upload" data-go="make">
     <span style="font-size:16px;font-weight:700">+ Загрузить трек целиком</span>
-    <span class="mute" style="text-align:center">mp3 или wav и текст. Время строк ставишь тапами, это минута</span>
+    <span class="mute" style="text-align:center">mp3 или wav и текст. Строки привяжем к звуку сами, это минута</span>
   </button>
   <div id="trackList" style="display:flex;flex-direction:column;gap:10px"></div>
 </section>
@@ -549,7 +549,7 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
   </div>
   <div class="card live-only" id="tapWarn" style="display:none;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--acc)"><b style="font-size:15px">Осталось поставить время строк</b><span class="mute" style="font-size:13px">Включи трек и жми на каждую строку, когда она начинается. Минуты хватит.</span></div>
   <div id="lineList" style="display:flex;flex-direction:column;gap:8px"></div>
-  <div class="mute" style="font-size:12px" id="linesNote">Жёлтым — припев, нашли сами. Шаг сдвига 0,1 с</div>
+  <div class="mute" style="font-size:12px" id="linesNote">Шаг сдвига 0,1 с</div>
   <button class="chip live-only" id="tapOpen" style="align-self:center;background:transparent;border:2px dashed var(--card2);color:var(--mute);font-size:13px">Расставить все строки тапами с нуля</button>
   <div class="card live-only" style="flex-direction:column;gap:12px;padding:14px">
     <div class="row" style="justify-content:space-between"><b style="font-size:15px">Фрагмент для эдита</b><span class="mute" id="fragLbl" style="font-variant-numeric:tabular-nums"></span></div>
@@ -1520,7 +1520,8 @@ $('#render').onclick = () => renderEdit().catch(err => {
     const p = r.progress; $('#rankBarW').style.display = p ? 'flex' : 'none';
     if (p) {
       const pc = (a, b) => b ? (a >= b ? 100 : Math.min(99, Math.floor(a / b * 100))) : 100;      // 100% только когда цель выполнена
-      const rows = [['Покупки', p.bought[0], p.bought[1], rub(p.bought[0]) + ' из ' + rub(p.bought[1]), rub(p.bought[1] - p.bought[0])]];
+      const any1 = p.bought[1] <= 1;       // порог в 1 ₽ значит «любая покупка»
+      const rows = [[any1 ? 'Покупка' : 'Покупки', p.bought[0], p.bought[1], any1 ? (p.bought[0] ? 'любой пакет куплен' : 'любой пакет') : rub(p.bought[0]) + ' из ' + rub(p.bought[1]), any1 ? 'любой пакет' : rub(p.bought[1] - p.bought[0])]];
       if (p.invited[1]) rows.push(['Друзья', p.invited[0], p.invited[1], p.invited[0] + ' из ' + p.invited[1], (p.invited[1] - p.invited[0]) + ' ' + ((n => n % 10 === 1 && n % 100 !== 11 ? 'друг' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'друга' : 'друзей')(p.invited[1] - p.invited[0]))]);
       const parts = rows.map(r => pc(r[1], r[2]));
       const left = rows.filter(r => r[1] < r[2]).map(r => r[4]);
@@ -1658,7 +1659,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     if (!t) return saveAuto({ tracks: [] });
     const cur = new Set((me.auto || {}).tracks || []); cur.has(t) ? cur.delete(t) : cur.add(t); saveAuto({ tracks: [...cur] }); };
   try { await loadMe(); } catch (e) { toast(e.message); return; }
-  $('#hint').textContent = 'Отрывок выбран выше (по умолчанию припев). Монтаж занимает 2–4 минуты, готовое видео придёт в бот.';
+  $('#hint').textContent = 'Фрагмент выбран выше. Монтаж занимает 2–4 минуты, готовое видео придёт в бот.';
   $('#mount').textContent = 'Смонтировать';
   /* цикл на главной: маленькое беззвучное видео; нет файла или не загрузилось — блок просто не показываем */
   (() => {
@@ -1697,7 +1698,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
         <button class="btn acc" data-go="upload">Загрузить трек</button></div>`);
     }
     const tile = (k, ic, t, d) => `<button class="card" data-act="${k}" style="display:flex;flex-direction:column;gap:6px;text-align:left;align-items:flex-start;padding:14px"><span style="font-size:24px">${ic}</span><b style="font-size:15px">${t}</b><span class="mute" style="font-size:12px;line-height:1.3">${d}</span></button>`;
-    parts.push(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${tile('edit', '<svg width="26" height="26"><use href="#i-studio"/></svg>', 'Новый эдит', 'Припев + футажи + строки. Один тап')}${tile('cover', '<svg width="26" height="26"><use href="#i-animation"/></svg>', 'Анимация', 'Обложка в движении')}</div>
+    parts.push(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${tile('edit', '<svg width="26" height="26"><use href="#i-studio"/></svg>', 'Новый эдит', 'Футажи + строки. Один тап')}${tile('cover', '<svg width="26" height="26"><use href="#i-animation"/></svg>', 'Анимация', 'Обложка в движении')}</div>
       <button class="card row" data-act="auto" style="justify-content:space-between;text-align:left;width:100%;padding:14px"><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:15px">Авто-режим</b><span class="mute" style="font-size:12px">Сам шлёт эдит в бот в нужное время</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>`);
     $('#liveHome').innerHTML = parts.join('');
     $$('#liveHome [data-act]').forEach(b => b.onclick = () => { const k = b.dataset.act;
@@ -2060,8 +2061,9 @@ $('#render').onclick = () => renderEdit().catch(err => {
   const mountMsg = document.createElement('div');
   mountMsg.className = 'mute'; mountMsg.style.cssText = 'text-align:center;font-size:13px;min-height:18px';
   mountBtn.after(mountMsg);
+  const costOf = k => ((me && me.rank && me.rank.costs) || { edit: 1, anim: 2, karaoke: 2 })[k] || 1;       // цены с сервера, запасные: эдит 1, анимация и караоке 2
   const costTxt = n => (me && me.rank && me.rank.unlimited) ? '' : ' · ' + ed(n);
-  const mountLabel = () => selKind !== 'cover' ? 'Смонтировать' + costTxt(1) : comboStatus() === 'ready' ? 'Оживить обложку' + costTxt(1) : 'Скоро · ' + curStyle().title + ' ' + curFmt().ratio;
+  const mountLabel = () => selKind !== 'cover' ? 'Смонтировать' + costTxt(costOf('edit')) : comboStatus() === 'ready' ? 'Оживить обложку' + costTxt(costOf(curStyle().id === 'premiere_karaoke' ? 'karaoke' : 'anim')) : 'Скоро · ' + curStyle().title + ' ' + curFmt().ratio;
   const isBusy = () => edits.some(e => e.status === 'queued' || e.status === 'rendering');
   function syncBusy() {      // пока монтируется ролик (эдит или обложка), новые заказывать нельзя
     const b = isBusy();
@@ -2116,7 +2118,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     if (cov) paintCover();
     else {
       if (!mountBtn.disabled) { mountBtn.textContent = 'Смонтировать'; mountBtn.style.opacity = 1; }
-      $('#hint').textContent = 'Отрывок выбран выше (по умолчанию припев). Монтаж занимает 2–4 минуты, готовое видео придёт в бот.';
+      $('#hint').textContent = 'Фрагмент выбран выше. Монтаж занимает 2–4 минуты, готовое видео придёт в бот.';
     }
   }
 
