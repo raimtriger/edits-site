@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = '4c5795ed39';
+window.LE_BUILD = '95dcc3715d';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -1193,7 +1193,7 @@ const LADDER = [
   ['Артист', 'Купить любой пакет', 'Убирает водяной знак навсегда. Скидка 10% на пакеты. До 3 треков, все стили. Подарок: +5 эдитов.'],
   ['Автор', 'Пакетов на 3 000 ₽ и 5 друзей', 'Скидка 20%. До 7 треков. Анимации и караоке, свои шрифты. Подарок: +10 эдитов.'],
   ['Звезда', 'Пакетов на 10 000 ₽ и 20 друзей', 'Скидка 30%. До 10 треков. Авто-режим: эдиты сами приходят в бот. Подарок: +20 эдитов.'],
-  ['Продюсер', 'Пакетов на 20 000 ₽ и 50 друзей (после проверки) или статус за 49 990 ₽', 'Эдиты не списываются: до 10 роликов в день и 200 в месяц (анимация и караоке считаются за 2). Бессрочно, пока работает сервис. Приоритет в очереди, закрытый чат «Совет», скидка 30%.']];
+  ['Продюсер', 'Пакетов на 20 000 ₽ и 40 друзей (после проверки) или статус за 49 990 ₽', 'Безлимитное количество эдитов: до 10 роликов в день и 200 в месяц. Бессрочно, пока работает сервис. Приоритет в очереди, закрытый чат «Совет», скидка 30%.']];
 function renderPlans() {
   const cur = window.LE_RANK || null, ki = ['newbie', 'artist', 'author', 'star', 'producer', 'founder'].indexOf(cur);
   $('#planList').innerHTML = LADDER.map((p, i) => `
@@ -1545,7 +1545,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     const d = shopD, disc0 = me && me.owner && me.rank ? me.rank.discount : (me && me.rank ? me.rank.discount : 0);
     if (!$('#shopEmail').value) $('#shopEmail').value = pGet('le_email');
     { const un = me && me.rank && me.rank.unlimited, sb = $('#shopBal'); sb.textContent = un ? 'Без лимита' : ed(d.balance); sb.style.fontSize = un ? 'clamp(28px,9vw,40px)' : ''; }
-    $('#shopBalSub').textContent = 'Один ролик стоит 1 эдит, в том числе анимация и караоке. Скидка по рангу: ' + disc0 + '%.';
+    $('#shopBalSub').textContent = 'Обычный ролик стоит 1 эдит, анимация и караоке по 2. Скидка по рангу: ' + disc0 + '%.';
     $('#shopPacks').innerHTML = d.packs.map(p => { const pr = Math.round(p.list * (100 - disc0) / 100);
       return `<div class="plan"><span class="row" style="justify-content:space-between;width:100%;align-items:baseline"><b style="font-size:17px">${ed(p.edits)}</b><b style="font-size:20px">${rub(pr)}</b></span>
         <span class="mute" style="font-size:13px">${Math.round(pr / p.edits)} ₽ за эдит${disc0 ? ' · по прайсу ' + rub(p.list) + ', скидка ' + disc0 + '% по рангу' : ''}</span>
@@ -1555,7 +1555,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     fc.dataset.buy = 'founder'; fc.setAttribute('role', 'button'); fc.tabIndex = 0;
     fc.style.cssText += ';background:#FDC50D;color:#1D1D1B;cursor:pointer;-webkit-tap-highlight-color:transparent';
     fc.innerHTML = `<span class="lbl" style="margin:0;color:#1D1D1B">Статус «Продюсер»</span><div style="font-weight:800;font-size:28px">${rub(f.price)}</div>
-      <span style="font-size:13px;opacity:.8">Осталось мест: ${f.left} из ${f.seats}. Эдиты не списываются: до 10 роликов в день и 200 в месяц (анимация и караоке считаются за 2). Приоритет в очереди, закрытый чат «Совет», скидка 30% на пакеты.</span>
+      <span style="font-size:13px;opacity:.8">Осталось мест: ${f.left} из ${f.seats}. Безлимитное количество эдитов: до 10 роликов в день и 200 в месяц. Приоритет в очереди, закрытый чат «Совет», скидка 30% на пакеты.</span>
       <b style="font-size:17px;margin-top:4px">${d.pay_on ? 'Стать Продюсером →' : 'Оплата скоро'}</b>`;
     $('#shopLegal').innerHTML = [['offer', 'Оферта'], ['refund', 'Возврат'], ['privacy', 'Конфиденциальность'], ['contacts', 'Контакты']].map(([k, t]) => `<a href="${esc(d.legal[k])}" target="_blank" rel="noopener" style="color:var(--acc)">${t}</a>`).join('');
     shopSec.classList.remove('ld');
