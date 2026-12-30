@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = 'cdb16c889f';
+window.LE_BUILD = '353f1bce7e';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -340,6 +340,8 @@ html body .thsw [data-th=metal]{box-shadow:none}
 html body .thsw button.on{outline:3px solid var(--fg);outline-offset:2px}
 .btn.acc span,.btn.acc small,.btn.acc div{font-family:var(--body);text-transform:none;font-weight:600;letter-spacing:0}
 .btn.dark{padding:0 14px;font-size:14px;line-height:1.2;border-radius:26px}
+.cover{border:0;border-radius:14px;background-color:#C9C9CD;overflow:hidden}
+#lnCoverPrev,#upCoverPrev{border:0}
 .mkh{gap:14px;font:700 17px/1 var(--body);align-items:baseline}
 .mkh b,html .mkh b{width:auto;height:auto;background:none;color:#1D1D1B;border-radius:0;font:800 44px/.9 var(--body);display:block}
 #upFileL{background:var(--acc) !important;color:#1D1D1B;height:58px;border-radius:99px;font:700 16px/1.2 var(--body);padding:0 18px;text-align:center}
