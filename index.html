@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = '5da6ece472';
+window.LE_BUILD = '895e3c12a1';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -260,11 +260,18 @@ nav button{height:62px}
 @font-face{font-family:'Druk';font-weight:100 900;font-style:normal;font-display:swap;src:url(fonts/web/drukcyr-bold.woff) format('woff')}
 @font-face{font-family:'Onest';font-weight:100 900;font-style:normal;font-display:block;src:url(fonts/web/onest.woff) format('woff')}
 :root{--bg:#F4F4F4;--card:#fff;--card2:#EBEBEB;--line:#E2E2E2;--fg:#1D1D1B;--mute:#6B6B6B;--mute2:#929292;--acc:#FDC50D;--chorus:#FDC50D;--cta:#A42584;
-  --display:'Druk','Unbounded',Impact,sans-serif;--body:'Onest','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  --druk:'Druk',Impact,sans-serif;--body:'Onest','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--display:var(--body)}
 body{font-weight:500}
-main{padding:14px 12px 24px}
-.h1{font:700 34px/1 var(--display);text-transform:uppercase;letter-spacing:0;background:none;padding:0;margin-left:0}
-.h2{font-family:var(--display);font-weight:700;text-transform:uppercase}
+main{padding:14px 12px 24px;overflow-x:hidden;overscroll-behavior:contain}
+html,body{overscroll-behavior:none}
+.stylerow{overscroll-behavior-x:contain;margin:0 -12px;padding:2px 12px 6px;scroll-padding-left:12px}
+.sty{flex:0 0 148px;min-width:0;overflow:hidden}
+.sty video,.sty img,.sty canvas{max-width:100%;display:block}
+body{overflow-x:hidden;touch-action:pan-y pinch-zoom}
+.stylerow,#animSeg,#autoTracks,#lipStyle,#pickCats{touch-action:pan-x pan-y}
+.h1{font:800 26px/1.1 var(--body);text-transform:uppercase;letter-spacing:-.01em;background:none;padding:0;margin-left:0}
+.h1.druk{font:700 36px/1 var(--druk);letter-spacing:0}
+.h2{font-family:var(--body);font-weight:800;text-transform:uppercase}
 .lbl,.tml{color:var(--mute2);font-weight:600}
 .card,.track,.ln,.pk,.plan,.wave,.sty,.fmt,.chip,.tog,.pill,.back,.btn.dark,.upload{border:0;border-radius:26px;background:#fff}
 .card{padding:18px 20px}
@@ -277,7 +284,7 @@ main{padding:14px 12px 24px}
 .chip,.tog,.back{border-radius:999px}
 .back{width:44px;height:44px}
 .btn{border-radius:999px}
-.btn.acc{background:var(--cta);color:#fff;border:0;box-shadow:none;font:700 24px/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.btn.acc{background:var(--cta);color:#fff;border:0;box-shadow:none;font:800 17px/1 var(--body);text-transform:uppercase;letter-spacing:.03em}
 .btn.acc:active{transform:scale(.97);box-shadow:none}
 .btn.dark{background:#fff;color:var(--fg);font-weight:600}
 .chip.on,.tog.on,.fmt.on{background:var(--acc);color:var(--fg);box-shadow:none}
@@ -318,7 +325,7 @@ nav button.on{color:var(--fg);font-weight:700}nav button.on svg.ni{color:var(--c
 .s3 .st{display:flex;align-items:center;background:#fff;border-radius:32px;min-height:105px;padding:0 20px 0 17px}
 .s3 .st b{flex:none;width:112px;font:800 28px/1 var(--body);text-transform:uppercase;letter-spacing:-.01em}
 .s3 .st span{font:500 18px/1.2 var(--body)}
-#startGo{width:72%;align-self:center;height:62px;font-size:28px}
+#startGo{width:72%;align-self:center;height:62px;font-size:19px}
 .botn{text-align:center;font:500 13.6px var(--body);color:var(--mute2);margin-top:22px}
 /* заставка */
 #splash{position:fixed;inset:0;z-index:300;background:var(--acc);display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}
@@ -336,7 +343,6 @@ html body .thsw button.on{outline:3px solid var(--fg);outline-offset:2px}
 .holdbtn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .btn.acc.hold,.holdbtn.hold{transform:scale(.97);filter:brightness(.88)}
 .btn{display:flex;align-items:center;justify-content:center;text-align:center}
-.btn.acc{padding:0 0 .2em}
 .chip{display:inline-flex;align-items:center;justify-content:center}
 button svg{flex:none}
 /* ===== тема «Металл»: хромированные кнопки, бликующие от наклона телефона. Включается в Профиле, хранится в le_theme ===== */
@@ -413,9 +419,9 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
 <section class="screen on" data-s="start">
   <div class="row hd"><svg class="wm" viewBox="14 74 200 45" xmlns="http://www.w3.org/2000/svg" aria-label="LUDUS EDITS"><g fill="#1d1d1b"><path d="M22.82,109.77v-34.14h-7.44v41.64h15.33v-7.5h-7.89Z"/><path d="M43.25,75.63v32.23c0,1.72-.6,2.58-1.79,2.58s-1.85-.86-1.85-2.58v-32.23h-7.66v31.96c0,6.86,2.83,10.29,8.5,10.29h1.85c2.72,0,4.84-.87,6.35-2.6s2.27-4.3,2.27-7.69v-31.96h-7.67Z"/><path d="M69.97,77.73c-1.28-1.4-3.35-2.1-6.18-2.1h-10.58v41.64h10.58c2.91,0,4.99-.77,6.24-2.3s1.87-3.84,1.87-6.94v-23.5c0-3.14-.64-5.4-1.93-6.8ZM64.29,107.42c0,1.04-.16,1.79-.47,2.24-.32.44-.89.67-1.71.67h-1.45v-28.1h1.67c.71,0,1.22.22,1.52.65.29.43.44,1.14.44,2.15v22.39Z"/><path d="M85.39,75.63v32.23c0,1.72-.6,2.58-1.79,2.58s-1.85-.86-1.85-2.58v-32.23h-7.66v31.96c0,6.86,2.83,10.29,8.5,10.29h1.85c2.72,0,4.84-.87,6.35-2.6,1.51-1.73,2.27-4.3,2.27-7.69v-31.96h-7.67Z"/><path d="M112.84,100.23c-.61-1.59-1.82-3.39-3.61-5.41l-4.25-4.75c-1.53-1.72-2.29-3.51-2.29-5.37v-.96c0-1.49.54-2.23,1.62-2.23s1.62.72,1.62,2.18v5.2h7.16v-5.59c0-2.84-.61-4.91-1.84-6.22-1.23-1.3-3.29-1.95-6.16-1.95h-1.51c-2.65,0-4.72.71-6.21,2.15s-2.24,3.48-2.24,6.13v1.79c0,2.16.29,4.07.87,5.71.58,1.64,1.61,3.26,3.1,4.87l4.31,4.75c1.05,1.16,1.71,2.14,1.99,2.94s.42,1.99.42,3.56v.78c0,2.01-.62,3.02-1.85,3.02s-1.9-.84-1.9-2.52v-6.66h-7.33v7.5c0,5.75,2.83,8.62,8.5,8.62h1.46c3.02,0,5.29-.9,6.8-2.71,1.51-1.81,2.27-4.34,2.27-7.59v-1.96c0-1.94-.31-3.7-.93-5.28Z"/><path d="M161.03,77.73c-1.29-1.4-3.35-2.1-6.19-2.1h-10.57v41.64h10.57c2.91,0,4.99-.77,6.24-2.3s1.88-3.84,1.88-6.94v-23.5c0-3.14-.65-5.4-1.93-6.8ZM155.35,107.42c0,1.04-.16,1.79-.48,2.24-.32.44-.89.67-1.71.67h-1.45v-28.1h1.68c.71,0,1.21.22,1.51.65s.45,1.14.45,2.15v22.39Z"/><path d="M165.2,75.63v7.35h4.73l-4.73,7.89v26.4h7.44v-41.64h-7.44Z"/><path d="M174.26,75.63v7.33h5.32v34.31h7.44v-34.31h5.32v-7.33h-18.08Z"/><path d="M211.45,100.23c-.62-1.59-1.82-3.39-3.61-5.41l-4.25-4.75c-1.53-1.72-2.3-3.51-2.3-5.37v-.96c0-1.49.54-2.23,1.63-2.23s1.62.72,1.62,2.18v5.2h7.16v-5.59c0-2.84-.61-4.91-1.84-6.22-1.24-1.3-3.29-1.95-6.16-1.95h-1.51c-2.65,0-4.72.71-6.21,2.15-1.5,1.44-2.24,3.48-2.24,6.13v1.79c0,2.16.29,4.07.87,5.71.57,1.64,1.61,3.26,3.1,4.87l4.31,4.75c1.04,1.16,1.71,2.14,1.99,2.94.28.8.42,1.99.42,3.56v.78c0,2.01-.62,3.02-1.85,3.02s-1.9-.84-1.9-2.52v-6.66h-7.33v7.5c0,5.75,2.83,8.62,8.5,8.62h1.46c3.02,0,5.29-.9,6.8-2.71,1.51-1.81,2.26-4.34,2.26-7.59v-1.96c0-1.94-.3-3.7-.92-5.28Z"/></g><polygon fill="#a42584" points="141.91 109.72 141.91 117.12 115.88 117.12 125.45 101.42 118.99 101.53 132.33 76 141.63 76 132.22 94.85 139.53 94.85 131.04 109.72 141.91 109.72"/></svg><div class="pill"><span class="dot"></span><span id="startPill">Бесплатно</span></div></div>
   <div class="s3">
-    <div class="st"><b>Шаг 1</b><span>Загрузи трек и вставь текст</span></div>
-    <div class="st"><b>Шаг 2</b><span>Тапами отметь, когда начинается строка</span></div>
-    <div class="st"><b>Шаг 3</b><span>Выбери фрагмент, цвет, получи ролик</span></div>
+    <div class="st"><b>Шаг 1</b><span>Загрузи трек и вставь текст песни</span></div>
+    <div class="st"><b>Шаг 2</b><span>Выбери стиль, цвет и шрифт</span></div>
+    <div class="st"><b>Шаг 3</b><span>Получи ролик в боте LUDUS EDITS</span></div>
   </div>
   <button class="btn acc" id="startGo">Создать эдит</button>
   <div class="mute" id="startSub" style="text-align:center;font-size:13px"></div>
@@ -478,7 +484,7 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
 
 <!-- ТРЕКИ -->
 <section class="screen" data-s="tracks">
-  <div class="h1">Треки</div>
+  <div class="h1 druk">Треки</div>
   <button class="upload" data-go="make">
     <span style="font-size:16px;font-weight:700">+ Загрузить трек целиком</span>
     <span class="mute" style="text-align:center">mp3 или wav и текст. Время строк ставишь тапами, это минута</span>
@@ -524,7 +530,7 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
     <div class="row" style="gap:8px">
       <button class="btn acc holdbtn" id="fragPlay" style="flex:1;height:56px">Держи и слушай</button>
     </div>
-    <div class="mute" style="font-size:12px">Звук идёт, пока держишь кнопку. Нажми на время и впиши, например 1:23 · от 3 до 60 с</div>
+    <div class="mute" style="font-size:12px">Звук идёт, пока держишь кнопку. Нажми на время и впиши, например 1:23 · от 15 до 45 с</div>
   </div>
   <button class="btn acc" id="linesSave" data-go="home" data-toast="Трек в автопилоте">Всё верно — в автопилот</button>
   <div class="mute" id="linesMsg" style="text-align:center;font-size:13px;min-height:18px"></div>
@@ -533,7 +539,7 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
 
 <!-- СТУДИЯ -->
 <section class="screen" data-s="studio">
-  <div class="h1">Студия</div>
+  <div class="h1 druk">Студия</div>
   <div class="seg live-only" id="kindSeg" style="grid-template-columns:1fr 1fr"><button class="on" data-k="edit">Эдит</button><button data-k="cover">Анимация</button></div>
   <div class="seg demo-only" id="seg"><button class="on" data-t="edits">Эдиты</button><button data-t="stories">Сторис</button><button data-t="youtube">YouTube</button></div>
   <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Трек</span>
@@ -600,10 +606,9 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
   </div>
   </details>
     <div class="card" id="fragCard" style="display:flex;flex-direction:column;gap:10px">
-    <span class="lbl">Отрывок трека</span>
+    <span class="lbl">Фрагмент для эдита</span>
     <div class="row" style="gap:10px"><span class="mute" style="font-size:13px;flex:none">Играть с</span>
-      <input id="stStart" inputmode="numeric" autocomplete="off" value="0:00" style="flex:1;min-width:0;height:48px;border:1.5px solid #E1E1E1;border-radius:16px;background:var(--bg);text-align:center;font:700 20px var(--body);color:#111;box-sizing:border-box">
-      <button class="chip" id="stChorus" style="flex:none">Припев</button></div>
+      <input id="stStart" inputmode="numeric" autocomplete="off" value="0:00" style="flex:1;min-width:0;height:48px;border:1.5px solid #E1E1E1;border-radius:16px;background:var(--bg);text-align:center;font:700 20px var(--body);color:#111;box-sizing:border-box"></div>
     <div class="seg" id="stLen" style="grid-template-columns:repeat(4,1fr)"><button data-l="15">15 с</button><button data-l="20">20 с</button><button class="on" data-l="30">30 с</button><button data-l="45">45 с</button></div>
     <span class="mute" id="stFragHint" style="font-size:12px"></span>
   </div>
@@ -747,6 +752,7 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
 
 <!-- ПРОФИЛЬ -->
 <section class="screen" data-s="profile">
+  <div class="h1 druk">Профиль</div>
   <div class="row" style="gap:14px"><span style="width:58px;height:58px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:18px;color:#111;flex-shrink:0;overflow:hidden" id="pAva">RT</span>
     <div><div style="font-size:18px;font-weight:700" id="pName">RAIM TRIGER</div><div class="mute" id="pSub">3 трека · 86 эдитов</div></div></div>
   <div class="card" id="viewAs" style="display:none;flex-direction:column;gap:10px">
@@ -1757,9 +1763,10 @@ $('#render').onclick = () => renderEdit().catch(err => {
   }
   function clampFrag(changed) {
     const d = DUR();
-    let s = Math.max(0, Math.min(cur.frag_start, d - 3)), e = Math.max(0, Math.min(cur.frag_end, d));
-    if (e - s < 3) { if (changed === 'e') s = Math.max(0, e - 3); else e = Math.min(d, s + 3); }
-    if (e - s > 60) { if (changed === 'e') s = e - 60; else e = s + 60; }
+    const MINF = Math.min(15, d), MAXF = 45;     // отрывок эдита: от 15 до 45 секунд
+    let s = Math.max(0, Math.min(cur.frag_start, d - MINF)), e = Math.max(0, Math.min(cur.frag_end, d));
+    if (e - s < MINF) { if (changed === 'e') s = Math.max(0, e - MINF); else e = Math.min(d, s + MINF); }
+    if (e - s > MAXF) { if (changed === 'e') s = e - MAXF; else e = s + MAXF; }
     cur.frag_start = Math.round(s * 1000) / 1000; cur.frag_end = Math.round(e * 1000) / 1000;
   }
   function drawFrag() {
@@ -1875,8 +1882,8 @@ $('#render').onclick = () => renderEdit().catch(err => {
     if (ed) {                      // правка текста строки прямо в списке (автотекст ошибается)
       const i = +ed.dataset.ed, row = ed.closest('.ln'), x = row.querySelector('.x');
       const inp = document.createElement('input'); inp.value = cur.lines[i].text; inp.maxLength = 200; inp.setAttribute('aria-label', 'Текст строки');
-      inp.style.cssText = 'flex:1;min-width:0;background:var(--bg);color:var(--fg);border:1px solid var(--card2);border-radius:8px;padding:6px 8px;font:inherit';
-      x.replaceWith(inp); inp.focus(); inp.select();
+      inp.style.cssText = 'flex:1;min-width:0;background:#fff;color:#1D1D1B;-webkit-text-fill-color:#1D1D1B;opacity:1;border:1.5px solid #E1E1E1;border-radius:10px;padding:6px 8px;font:inherit';
+      row.style.opacity = 1; row.classList.add('editing'); x.replaceWith(inp); inp.focus(); inp.select();
       const done = () => { const v = inp.value.trim(); if (v) cur.lines[i].text = v; renderLiveLines(); };
       inp.onblur = done; inp.onkeydown = k => { if (k.key === 'Enter') inp.blur(); };
       return;
@@ -1957,7 +1964,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     if (!ready.find(t => t.id === selTrack)) selTrack = ready[0] ? ready[0].id : null;
     box.innerHTML = ready.length ? ready.map(t => `<button class="chip ${t.id === selTrack ? 'on' : ''}${t.needs_tap ? ' lock' : ''}" data-st="${t.id}">«${esc(t.title)}»</button>`).join('')
       : '<span class="mute">Сначала загрузи трек во вкладке «Треки»</span>';
-    const on = box.querySelector('.chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+    const on = box.querySelector('.chip.on'); if (on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;   // только сама полоса, без сдвига всего экрана
     if (typeof paintCover === 'function' && selKind === 'cover') paintCover();
     try { fragSync(); } catch (e) {}
   }
@@ -1967,19 +1974,17 @@ $('#render').onclick = () => renderEdit().catch(err => {
   const mmss = x => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
   function fragSync(reset) {
     const t = tracks.find(x => x.id === selTrack); if (!t) return;
-    if (reset || !FR.custom) { FR.custom = false; FR.start = t.frag_start || 0; FR.len = Math.round((t.frag_end || 28) - (t.frag_start || 0)) || 28; }
+    if (reset || !FR.custom) { FR.custom = false; FR.start = t.frag_start || 0; FR.len = Math.max(15, Math.min(45, Math.round((t.frag_end || 28) - (t.frag_start || 0)) || 28)); }
     $('#stStart').value = mmss(FR.start);
     const near = [15, 20, 30, 45].reduce((a, b) => Math.abs(b - FR.len) < Math.abs(a - FR.len) ? b : a);
     $$('#stLen button').forEach(b => b.classList.toggle('on', +b.dataset.l === near));
     const isCov = selKind === 'cover'; $('#stLen').style.display = isCov ? 'none' : ''; $('#stFragHint').style.display = isCov ? 'none' : '';   // у анимаций длина задана стилем: 15 с, у караоке 40 с
-    $('#stFragHint').textContent = FR.custom ? 'Свой отрывок: ' + mmss(FR.start) + ' – ' + mmss(FR.start + FR.len) : 'Сейчас припев: ' + mmss(FR.start) + ' – ' + mmss(FR.start + FR.len);
-    $('#stChorus').classList.toggle('on', !FR.custom);
+    $('#stFragHint').textContent = 'Фрагмент: ' + mmss(FR.start) + ' – ' + mmss(FR.start + FR.len) + ' · от 15 до 45 с';
   }
   const parseMs = v => { v = String(v).trim().replace(',', '.'); if (v.includes(':')) { const [m, s] = v.split(':'); return (+m || 0) * 60 + (+s || 0); } return +v || 0; };
   $('#stStart').onchange = e => { const t = tracks.find(x => x.id === selTrack); const d = (t && t.duration) || 9999;
     FR.start = Math.max(0, Math.min(parseMs(e.target.value), d - 5)); FR.custom = true; fragSync(); };
   $('#stLen').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; FR.len = +b.dataset.l; FR.custom = true; fragSync(); };
-  $('#stChorus').onclick = () => fragSync(true);
   $('#liveTracks').addEventListener('click', () => setTimeout(() => fragSync(true), 0));
   $('#liveTracks').onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; const tt = tracks.find(x => x.id === b.dataset.st); if (tt && tt.needs_tap) { toast('Сначала сыграй в тапалку: расставь строки'); return openLines(tt); } selTrack = b.dataset.st; renderStudioTracks(); };
   let footKeys = [];
@@ -2159,11 +2164,12 @@ $('#render').onclick = () => renderEdit().catch(err => {
     $('#fmtHint').textContent = fm.hint || '';
     const r = fm.w / fm.h, thf = r >= 1 ? `width:100%;aspect-ratio:${fm.w}/${fm.h}` : `width:100%;height:100%`, thS = r >= 1 ? '' : `height:auto;aspect-ratio:${fm.w}/${fm.h}`;   // вертикальный ролик занимает всю рамку без чёрных полос
     const cv = tr && tr.cover_url ? `url('${A(tr.cover_url)}')` : 'linear-gradient(135deg,#3b3b8f,#c0527a)';
+    const _sl = $('#styleRow').scrollLeft;
     $('#styleRow').innerHTML = stylesFor().map(x => {
       const ok = statusOf(x, fm.id) === 'ready';
       return `<button class="sty ${x.id === st.id ? 'on' : ''}" data-sty="${esc(x.id)}"><div class="th" style="${thS}"><div class="thf${pvSrc(x.id, fm.id, x.preview) ? ' pv' : ''}" style="${thf};--cv:${cv};${pvSrc(x.id, fm.id, x.preview) ? '' : 'opacity:' + (ok ? 1 : .55)}">${pvSrc(x.id, fm.id, x.preview) ? pvVideo(pvSrc(x.id, fm.id, x.preview)) : ''}</div></div>
         <div><b>${esc(x.title)}</b><div class="tag">${esc(x.tag || '')}</div></div><span class="bdg ${ok ? 'ok' : ''}">${ok ? 'готово' : 'скоро'}</span></button>`;
-    }).join('');
+    }).join(''); $('#styleRow').scrollLeft = _sl;
     $('#fieldsBox').innerHTML = (st.fields || []).map(k => {
       const sp = covReg.fields[k] || { label: k, max: 40 };
       if (sp.type === 'choice') {
