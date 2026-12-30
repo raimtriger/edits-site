@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = '3a3879dd09';
+window.LE_BUILD = '916eb491a0';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -1529,9 +1529,11 @@ $('#render').onclick = () => renderEdit().catch(err => {
         <button class="btn acc" data-buy="${esc(p.sku)}" style="height:48px;margin-top:4px">${d.pay_on ? 'Купить' : 'Оплата скоро'}</button></div>`; }).join('');
     const f = d.founder, fc = $('#shopFounder');
     fc.style.display = f.left > 0 ? 'flex' : 'none';
-    fc.innerHTML = `<span class="lbl" style="margin:0;color:var(--acc)">Статус «Продюсер»</span><div style="font-family:var(--display);font-weight:800;font-size:26px">${rub(f.price)}</div>
-      <span class="mute" style="font-size:13px">Осталось мест: ${f.left} из ${f.seats}. Эдиты не списываются: до 10 роликов в день и 200 в месяц (анимация и караоке считаются за 2). Приоритет в очереди, закрытый чат «Совет», скидка 30% на пакеты.</span>
-      <button class="btn dark" data-buy="founder" style="height:48px">${d.pay_on ? 'Стать Продюсером' : 'Оплата скоро'}</button>`;
+    fc.dataset.buy = 'founder'; fc.setAttribute('role', 'button'); fc.tabIndex = 0;
+    fc.style.cssText += ';background:#FDC50D;color:#1D1D1B;cursor:pointer;-webkit-tap-highlight-color:transparent';
+    fc.innerHTML = `<span class="lbl" style="margin:0;color:#1D1D1B">Статус «Продюсер»</span><div style="font-weight:800;font-size:28px">${rub(f.price)}</div>
+      <span style="font-size:13px;opacity:.8">Осталось мест: ${f.left} из ${f.seats}. Эдиты не списываются: до 10 роликов в день и 200 в месяц (анимация и караоке считаются за 2). Приоритет в очереди, закрытый чат «Совет», скидка 30% на пакеты.</span>
+      <b style="font-size:17px;margin-top:4px">${d.pay_on ? 'Стать Продюсером →' : 'Оплата скоро'}</b>`;
     $('#shopLegal').innerHTML = [['offer', 'Оферта'], ['refund', 'Возврат'], ['privacy', 'Конфиденциальность'], ['contacts', 'Контакты']].map(([k, t]) => `<a href="${esc(d.legal[k])}" target="_blank" rel="noopener" style="color:var(--acc)">${t}</a>`).join('');
     shopSec.classList.remove('ld');
     const pend = pGet('le_pay'); if (pend) watchPay(pend);
@@ -1573,7 +1575,8 @@ $('#render').onclick = () => renderEdit().catch(err => {
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { const id = pGet('le_pay'); if (id) watchPay(id); } });
   $('#shopPacks').onclick = e => { const b = e.target.closest('[data-buy]'); if (b) buy(b.dataset.buy, b); };
-  $('#shopFounder').onclick = e => { const b = e.target.closest('[data-buy]'); if (b) buy(b.dataset.buy, b); };
+  $('#shopFounder').onclick = e => { const c = e.currentTarget; buy('founder', c.querySelector('b')); };
+  $('#shopFounder').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } };
   $('#promoGo').onclick = async () => { const code = $('#promoIn').value.trim(); if (!code) return toast('Введи код');
     try { const r = await post('api/promo', { code }); $('#promoIn').value = ''; toast('Готово: ранг «' + r.rank_name + '» и +' + ed(r.credits)); await loadMe(); loadShop(); } catch (e) { toast(e.message); } };
   async function loadFriends() {
