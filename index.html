@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = '6a3fa89b17';
+window.LE_BUILD = '5da6ece472';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -333,6 +333,12 @@ html body .thsw button.on{outline:3px solid var(--fg);outline-offset:2px}
 .btn.acc span,.btn.acc small,.btn.acc div{font-family:var(--body);text-transform:none;font-weight:600;letter-spacing:0}
 .btn.dark{padding:0 14px;font-size:14px;line-height:1.2;border-radius:26px}
 .s3 .st b{width:104px}.s3 .st{padding-right:14px}
+.holdbtn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.btn.acc.hold,.holdbtn.hold{transform:scale(.97);filter:brightness(.88)}
+.btn{display:flex;align-items:center;justify-content:center;text-align:center}
+.btn.acc{padding:0 0 .2em}
+.chip{display:inline-flex;align-items:center;justify-content:center}
+button svg{flex:none}
 /* ===== тема «Металл»: хромированные кнопки, бликующие от наклона телефона. Включается в Профиле, хранится в le_theme ===== */
 html.metal{--bg:#D9DBDF;--card:#E7E8EB;--card2:#CDD0D5;--line:#9A9EA6;--mute:#4A4D53;--mute2:#5E626A;
   --chrome:linear-gradient(180deg,#FBFBFC 0%,#D5D8DD 38%,#A9AEB6 52%,#E3E5E9 70%,#C2C6CC 100%);
@@ -516,12 +522,11 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
     <div class="tm2"><label>Начало<input id="tmS" aria-label="Начало фрагмента" autocomplete="off"></label><label>Конец<input id="tmE" aria-label="Конец фрагмента" autocomplete="off"></label></div>
     <div class="prog"><b id="fragBar" style="width:0"></b></div>
     <div class="row" style="gap:8px">
-      <button class="btn acc" id="fragPlay" style="flex:1;height:48px">▶ Слушать фрагмент</button>
-      <button class="chip" id="fragAuto" style="height:48px;background:var(--card2)">Припев</button>
+      <button class="btn acc holdbtn" id="fragPlay" style="flex:1;height:56px">Держи и слушай</button>
     </div>
-    <div class="mute" style="font-size:12px">Нажми на время и впиши, например 1:23 · от 3 до 60 с</div>
+    <div class="mute" style="font-size:12px">Звук идёт, пока держишь кнопку. Нажми на время и впиши, например 1:23 · от 3 до 60 с</div>
   </div>
-  <button class="btn acc" id="linesSave" data-go="home" data-toast="Трек в автопилоте ✓">Всё верно — в автопилот</button>
+  <button class="btn acc" id="linesSave" data-go="home" data-toast="Трек в автопилоте">Всё верно — в автопилот</button>
   <div class="mute" id="linesMsg" style="text-align:center;font-size:13px;min-height:18px"></div>
   <button class="live-only" id="linesDel" style="align-self:center;color:#ff6b6b;font-size:13px;padding:8px 12px">Удалить трек</button>
 </section>
@@ -621,7 +626,7 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
       <div id="aName" style="color:var(--fg);font-weight:600;margin-bottom:8px"></div>
       <div class="row" style="justify-content:space-between"><span>Начало отрывка</span><b id="startL" style="color:var(--fg)">0:00.0</b></div>
       <input type="range" id="startR" min="0" max="10" step="0.1" value="0" style="width:100%;margin:10px 0">
-      <button class="chip" id="listen" style="background:var(--card2)">▶ Послушать отсюда</button>
+      <button class="chip" id="listen" class="chip holdbtn" style="background:var(--card2)">Держи и слушай</button>
     </div>
   </div>
 
@@ -832,9 +837,9 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
   <span class="lbl">Трек</span>
   <select id="lipTrack" class="lsel"><option value="">Свой текст (впишу ниже)</option></select>
   <label class="btn dark" id="lipPickL" style="height:52px;cursor:pointer;position:relative;overflow:hidden">Загрузить видео<input id="lipFile" type="file" accept="video/*" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>
-  <div id="lipStage" style="display:none"><video id="lipVid" playsinline muted preload="auto"></video><canvas id="lipCv"></canvas><div id="lipRec">● ЗАПИСЬ</div><button id="lipFs" aria-label="Во весь экран">⤢</button></div>
+  <div id="lipStage" style="display:none"><video id="lipVid" playsinline muted preload="auto"></video><canvas id="lipCv"></canvas><div id="lipRec">ЗАПИСЬ</div><button id="lipFs" aria-label="Во весь экран"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
   <div id="lipCtl" style="display:none;flex-direction:column;gap:12px">
-    <div class="row" style="gap:10px"><button class="btn acc" id="lipRecBtn" style="flex:1">● Записать голос</button><button class="btn dark" id="lipPlay" style="flex:1" disabled>▶ Смотреть</button></div>
+    <div class="row" style="gap:10px"><button class="btn acc" id="lipRecBtn" style="flex:1">Записать голос</button><button class="btn dark" id="lipPlay" style="flex:1" disabled>Смотреть</button></div>
     <span class="lbl">Весь текст трека</span>
     <textarea id="lipText" rows="6" placeholder="Вставь весь текст песни, по строке на строку"></textarea>
     <span class="lbl">Что произносишь в ролике</span>
@@ -868,7 +873,7 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
     <span class="lbl" style="margin:0">Метроном</span>
     <div class="row" style="justify-content:space-between;align-items:center;gap:10px"><button class="btn dark" id="mtMinus" style="width:56px;height:52px">−</button><b id="mtBpm" style="font-family:var(--display);font-size:38px">100</b><button class="btn dark" id="mtPlus" style="width:56px;height:52px">+</button></div>
     <input type="range" id="mtRange" min="40" max="220" value="100">
-    <div class="row" style="gap:10px"><div class="seg" id="mtBeats" style="flex:1;grid-template-columns:repeat(4,1fr)"><button data-b="2">2</button><button data-b="3">3</button><button class="on" data-b="4">4</button><button data-b="6">6</button></div><button class="btn acc" id="mtGo" style="width:110px">▶ Старт</button></div>
+    <div class="row" style="gap:10px"><div class="seg" id="mtBeats" style="flex:1;grid-template-columns:repeat(4,1fr)"><button data-b="2">2</button><button data-b="3">3</button><button class="on" data-b="4">4</button><button data-b="6">6</button></div><button class="btn acc" id="mtGo" style="width:110px">Старт</button></div>
   </div>
   <div class="card" style="display:flex;flex-direction:column;gap:10px">
     <span class="lbl" style="margin:0" id="cvTitle">Конвертер аудио</span>
@@ -890,7 +895,7 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
 <div id="pick" style="display:none;position:fixed;inset:0;z-index:50;background:#0B0B0C;flex-direction:column">
   <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;gap:8px">
     <button class="back" id="pickBack" aria-label="Назад" style="flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <div class="seg" id="pickTabs" style="grid-template-columns:1fr 1fr;flex:1"><button class="on" data-pt="cat">Категория</button><button data-pt="fav">★ Избранное</button></div>
+    <div class="seg" id="pickTabs" style="grid-template-columns:1fr 1fr;flex:1"><button class="on" data-pt="cat">Категория</button><button data-pt="fav">Избранное</button></div>
     <button id="pickClose" class="chip" style="background:var(--acc);color:#0B0B0C">Готово · <span id="pickCnt">0</span></button></div>
   <div id="pickCats" style="display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;flex:none"></div>
   <div id="pickGrid" style="flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:6px;padding:0 10px 16px;align-content:start"></div>
@@ -1186,12 +1191,10 @@ $('#fAudio').onchange = e => {
   };
 };
 $('#startR').oninput = e => { mk.start = +e.target.value; $('#startL').textContent = fmt(mk.start); mk.times = []; mk.end = null; $('#tapRes').textContent = ''; };
-$('#listen').onclick = () => {
-  if (!aud.src) return;
-  if (!aud.paused) { aud.pause(); $('#listen').textContent = '▶ Послушать отсюда'; return; }
-  aud.currentTime = mk.start; aud.play(); $('#listen').textContent = '■ Стоп';
-  clearTimeout(listenTimer); listenTimer = setTimeout(() => { aud.pause(); $('#listen').textContent = '▶ Послушать отсюда'; }, 12000);
-};
+{ const lb = $('#listen'); const stopL = () => { clearTimeout(listenTimer); try { aud.pause(); } catch (x) {} lb.classList.remove('hold'); };
+  lb.addEventListener('contextmenu', e => e.preventDefault());
+  lb.addEventListener('pointerdown', e => { e.preventDefault(); if (!aud.src) return; try { lb.setPointerCapture(e.pointerId); } catch (x) {} aud.currentTime = mk.start; aud.play(); lb.classList.add('hold'); clearTimeout(listenTimer); listenTimer = setTimeout(stopL, 60000); });
+  ['pointerup', 'pointercancel'].forEach(t => lb.addEventListener(t, stopL)); }
 
 /* --- тап-разметка --- */
 let tapIdx = -1;
@@ -1214,10 +1217,10 @@ function tapFinish(msg) {
 $('#tapBtn').onclick = () => {
   const t = aud.currentTime - mk.start;
   if (tapIdx < mk.lines.length) { mk.times.push(t); tapIdx++; tapShow(); }
-  else { mk.end = t; tapFinish('Готово: ' + mk.lines.length + ' строк, отрывок ' + mk.end.toFixed(1) + ' с ✓'); }
+  else { mk.end = t; tapFinish('Готово: ' + mk.lines.length + ' строк, отрывок ' + mk.end.toFixed(1) + ' с'); }
 };
 $('#tapStop').onclick = () => {
-  if (mk.times.length === mk.lines.length && mk.times.length) { mk.end = aud.currentTime - mk.start; tapFinish('Готово: отрывок ' + mk.end.toFixed(1) + ' с ✓'); }
+  if (mk.times.length === mk.lines.length && mk.times.length) { mk.end = aud.currentTime - mk.start; tapFinish('Готово: отрывок ' + mk.end.toFixed(1) + ' с'); }
   else { mk.times = []; tapFinish('Разметка сброшена — начни заново'); }
 };
 aud.addEventListener('timeupdate', () => {
@@ -1376,7 +1379,7 @@ async function renderEdit() {
     else toast('Поделиться не поддерживается — жми «Скачать»');
   };
   $('#rProg').style.display = 'none'; $('#render').style.display = 'flex'; $('#render').textContent = 'Смонтировать ещё вариант';
-  $('#result').style.display = 'flex'; toast('Эдит готов ✓');
+  $('#result').style.display = 'flex'; toast('Эдит готов');
   $('#result').scrollIntoView({ behavior: 'smooth' });
 }
 $('#render').onclick = () => renderEdit().catch(err => {
@@ -1418,7 +1421,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
         const per = Math.round(5990 * (100 - (r.discount || 0)) / 100 / 100);
         $('#startShopSub').textContent = r.caps.no_wm ? 'Пакеты от ' + per + ' ₽ за эдит. Чем выше ранг, тем дешевле.' : '3 бесплатных эдита идут с водяным знаком. Ранг «Артист» убирает его навсегда. Пакеты от ' + per + ' ₽ за эдит.'; } else sb.style.display = 'none';
       $$('.pill').forEach(x => { x.dataset.go = 'shop'; x.style.cursor = 'pointer'; }); } catch (e) {}
-    if (me && me.queue) { const w = me.queue.now + me.queue.waiting; $('#startQueue').textContent = w ? 'Сервер сейчас монтирует: ' + me.queue.now + ', в очереди: ' + me.queue.waiting + '. Ты не один, кто хочет эдит 🙂' : 'Сервер свободен, монтаж начнётся сразу'; }
+    if (me && me.queue) { const w = me.queue.now + me.queue.waiting; $('#startQueue').textContent = w ? 'Сервер сейчас монтирует: ' + me.queue.now + ', в очереди: ' + me.queue.waiting + '. Ты не один, кто хочет эдит' : 'Сервер свободен, монтаж начнётся сразу'; }
     if (me && me.ref && me.ref.link) { $('#startRef').style.display = 'flex'; $('#startRefSub').textContent = 'Друг получит бесплатный эдит, а тебе засчитается приглашение, когда он сделает первый ролик. Засчитано друзей: ' + me.ref.counted + (me.ref.invited > me.ref.counted ? ' (ещё ' + (me.ref.invited - me.ref.counted) + ' ждут первый эдит)' : ''); }
      $('#startSub').textContent = n ? 'Треков загружено: ' + n + '. Выберешь свой или добавишь новый.' : ''; $('#startPill').textContent = $('#homePill').textContent; };
   $('#startGo').onclick = () => { ev('start_go'); go(tracks.length ? 'tracks' : 'upload'); };
@@ -1569,7 +1572,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     try { const r = await post('api/promo', { code }); $('#promoIn').value = ''; toast('Готово: ранг «' + r.rank_name + '» и +' + ed(r.credits)); await loadMe(); loadShop(); } catch (e) { toast(e.message); } };
   async function loadFriends() {
     try { const r = await api('api/refs'); $('#friendsCard').style.display = 'flex'; $('#friendsCnt').textContent = 'засчитано ' + r.counted + ' из ' + r.invited;
-      $('#friendsList').innerHTML = r.list.length ? r.list.map(f => `<div class="row" style="justify-content:space-between;gap:8px"><span>${esc(f.name)}${f.username ? ' <span class="mute">@' + esc(f.username) + '</span>' : ''}</span><span class="mute" style="font-size:12px;white-space:nowrap">${f.counted ? '✓ засчитан' : 'ждём первый эдит'}</span></div>`).join('') : '<span class="mute">Пока никто не пришёл по твоей ссылке</span>'; } catch (e) {} }
+      $('#friendsList').innerHTML = r.list.length ? r.list.map(f => `<div class="row" style="justify-content:space-between;gap:8px"><span>${esc(f.name)}${f.username ? ' <span class="mute">@' + esc(f.username) + '</span>' : ''}</span><span class="mute" style="font-size:12px;white-space:nowrap">${f.counted ? 'засчитан' : 'ждём первый эдит'}</span></div>`).join('') : '<span class="mute">Пока никто не пришёл по твоей ссылке</span>'; } catch (e) {} }
   $('#friendsGo').onclick = () => $('#startRefGo').click();
   window.LE_onGo = sc => { if (sc === 'shop') loadShop(); if (sc === 'plans') loadFriends(); };
 
@@ -1632,7 +1635,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     if (done) {
       const t = tracks.find(x => x.id === done.track_id);
       parts.push(`<div style="display:flex;flex-direction:column;gap:10px"><span class="lbl">Последний эдит${t ? ' · «' + esc(t.title) + '»' : ''}</span>
-        <div class="card" style="display:flex;flex-direction:column;gap:6px"><b style="font-size:16px">Видео уже в чате с ботом ✓</b><span class="mute">Оттуда его удобно пересылать и сохранять</span></div>
+        <div class="card" style="display:flex;flex-direction:column;gap:6px"><b style="font-size:16px">Видео уже в чате с ботом</b><span class="mute">Оттуда его удобно пересылать и сохранять</span></div>
         <button class="btn acc" id="hBot">Открыть чат с ботом</button>
         <div class="grid2"><button class="btn dark" id="hAgain">Ещё вариант</button><button class="btn dark" data-go="upload">Новый трек</button></div></div></div>`);
     } else if (proc) {
@@ -1645,8 +1648,8 @@ $('#render').onclick = () => renderEdit().catch(err => {
         <button class="btn acc" data-go="upload">Загрузить трек</button></div>`);
     }
     const tile = (k, ic, t, d) => `<button class="card" data-act="${k}" style="display:flex;flex-direction:column;gap:6px;text-align:left;align-items:flex-start;padding:14px"><span style="font-size:24px">${ic}</span><b style="font-size:15px">${t}</b><span class="mute" style="font-size:12px;line-height:1.3">${d}</span></button>`;
-    parts.push(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${tile('edit', '🎬', 'Новый эдит', 'Припев + футажи + строки. Один тап')}${tile('cover', '💿', 'Анимация', 'Обложка в движении')}</div>
-      <button class="card row" data-act="auto" style="justify-content:space-between;text-align:left;width:100%;padding:14px"><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:15px">⚡ Авто-режим</b><span class="mute" style="font-size:12px">Сам шлёт эдит в бот в нужное время</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>`);
+    parts.push(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${tile('edit', '<svg width="26" height="26"><use href="#i-studio"/></svg>', 'Новый эдит', 'Припев + футажи + строки. Один тап')}${tile('cover', '<svg width="26" height="26"><use href="#i-animation"/></svg>', 'Анимация', 'Обложка в движении')}</div>
+      <button class="card row" data-act="auto" style="justify-content:space-between;text-align:left;width:100%;padding:14px"><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:15px">Авто-режим</b><span class="mute" style="font-size:12px">Сам шлёт эдит в бот в нужное время</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>`);
     $('#liveHome').innerHTML = parts.join('');
     $$('#liveHome [data-act]').forEach(b => b.onclick = () => { const k = b.dataset.act;
       if (k === 'auto') { go('profile'); setTimeout(() => toMain($('#autoCard')), 150); return; }
@@ -1706,7 +1709,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   let stopAt = 0, raf = 0;
   const isPlaying = () => !player.paused && !player.ended;
   function setPlayUI() {
-    const b = $('#fragPlay'); if (b) b.textContent = isPlaying() ? '■ Стоп' : '▶ Слушать фрагмент';
+    const b = $('#fragPlay'); if (b) b.classList.toggle('hold', isPlaying());
   }
   ['play', 'playing', 'pause', 'ended', 'emptied'].forEach(ev => player.addEventListener(ev, setPlayUI));
   function stopPlayback() {
@@ -1776,7 +1779,10 @@ $('#render').onclick = () => renderEdit().catch(err => {
     cur[k] = v; if (id === 'tmS') cur.frag_end = Math.min(DUR(), v + 15);
     clampFrag(id === 'tmS' ? 's' : 'e'); drawFrag(); renderLiveLines();
   }));
-  $('#fragPlay').onclick = () => { if (!cur) return; if (isPlaying()) stopPlayback(); else startPlayback(cur.frag_start, cur.frag_end); };
+  /* как «Реверс» в TAP APP: звук идёт, пока кнопка зажата, отпустил — тишина */
+  { const fb = $('#fragPlay'); fb.addEventListener('contextmenu', e => e.preventDefault());
+    fb.addEventListener('pointerdown', e => { e.preventDefault(); if (!cur) return; try { fb.setPointerCapture(e.pointerId); } catch (x) {} startPlayback(cur.frag_start, cur.frag_end); });
+    ['pointerup', 'pointercancel'].forEach(t => fb.addEventListener(t, () => stopPlayback())); }
   /* ---- расстановка строк тапами: надёжно на любых треках, ничего не считается на сервере ---- */
   const TAP = { i: 0, taps: [], combo: 0 };
   const tapKey = t => t.toLowerCase().replace(/ё/g, 'е').replace(/[^\wа-я ]/g, '').trim();
@@ -1820,7 +1826,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     $('#tapWarn').style.display = 'none';
     api('api/tracks/' + cur.id + '/lines', { method: 'PUT', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ lines: cur.lines, frag_start: cur.frag_start, frag_end: cur.frag_end }) })
-      .then(() => { try { TG && TG.HapticFeedback && TG.HapticFeedback.notificationOccurred('success'); } catch (e) {} toast('Весь трек размечен и сохранён ✓ Теперь выбери отрезок для ролика'); loadTracks().catch(() => {}); })
+      .then(() => { try { TG && TG.HapticFeedback && TG.HapticFeedback.notificationOccurred('success'); } catch (e) {} toast('Весь трек размечен и сохранён. Теперь выбери отрезок для ролика'); loadTracks().catch(() => {}); })
       .catch(e => toast('Не сохранилось: ' + e.message));
   }
   $('#tapOpen').onclick = () => {
@@ -1847,24 +1853,19 @@ $('#render').onclick = () => renderEdit().catch(err => {
   };
   $('#tapSkip').onclick = () => { TAP.i++; if (TAP.i >= cur.lines.length) return tapEnd(); tapShow(); };
   $('#tapDone').onclick = () => { if (TAP.ended || !isPlaying()) return tapFinish(); $('#tapDone').disabled = true; fadeOut(500, tapFinish); };
-  $('#fragAuto').onclick = () => {
-    stopPlayback(); [cur.frag_start, cur.frag_end] = cur.autoFrag; drawFrag(); renderLiveLines();
-    toast(cur.instrumental ? 'Вернули самый яркий кусок' : 'Вернули припев');
-  };
   function renderLiveLines() {
     const instr = !!cur.instrumental;
     $('#linesTitle').textContent = '«' + cur.title + '»';
     $('#linesSub').textContent = instr ? 'Композиция без слов — выбери фрагмент' : 'Проверь, вовремя ли загорается строка';
-    $('#fragAuto').textContent = instr ? 'Самое яркое' : 'Припев';
     $('#linesNote').style.display = instr || !cur.lines.length ? 'none' : '';
     $('#lnCoverPrev').style.backgroundImage = cur.cover_url ? `url('${A(cur.cover_url + '&s=1')}')` : '';
-    $('#lnCoverTxt').textContent = cur.cover_url ? 'Обложка загружена ✓' : 'Нужна для анимаций и сторис';
+    $('#lnCoverTxt').textContent = cur.cover_url ? 'Обложка загружена' : 'Нужна для анимаций и сторис';
     $('#fragInfo').style.display = 'block';
     $('#fragInfo').textContent = instr ? 'Текст не нужен: эдит смонтируется без субтитров.'
-      : 'Тап по строке — послушать её, ✎ — поправить текст, ✕ — убрать. Блеклые строки не попадут в эдит.';
+      : 'Тап по строке — послушать её, карандаш — поправить текст, крестик — убрать. Блеклые строки не попадут в эдит.';
     $('#lineList').innerHTML = cur.lines.map((l, i) => `
       <div class="ln ${l.chorus ? 'ch' : ''}" style="opacity:${l.end > cur.frag_start && l.start < cur.frag_end ? 1 : .4}"><span class="t" data-tm="${i}" style="cursor:text;text-decoration:underline dotted;text-underline-offset:4px" aria-label="Время строки, нажми чтобы ввести">${fmt(l.start)}</span><span class="x" data-play="${i}" style="cursor:pointer">${esc(l.text)}</span>
-      <button data-li="${i}" data-d="-0.1" aria-label="Раньше">−</button><button data-li="${i}" data-d="0.1" aria-label="Позже">+</button><button data-ed="${i}" aria-label="Править текст">✎</button><button data-rm="${i}" aria-label="Убрать строку">✕</button></div>`).join('');
+      <button data-li="${i}" data-d="-0.1" aria-label="Раньше">−</button><button data-li="${i}" data-d="0.1" aria-label="Позже">+</button><button data-ed="${i}" aria-label="Править текст"><svg width="18" height="18"><use href="#i-edit"/></svg></button><button data-rm="${i}" aria-label="Убрать строку"><svg width="16" height="16"><use href="#i-close"/></svg></button></div>`).join('');
   }
   $('#lineList').addEventListener('click', e => {
     if (!window.LIVE || !cur) return;
@@ -1919,7 +1920,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     $('#lnCoverTxt').textContent = 'Загружаем…';
     try { const r = await fetch(A('api/tracks/' + cur.id + '/cover'), { method: 'POST', headers: H, body: fd });
       if (!r.ok) throw new Error((await r.json()).detail || 'Ошибка ' + r.status);
-      const t = await r.json(); cur.cover_url = t.cover_url; renderLiveLines(); toast('Обложка сохранена ✓'); loadTracks().catch(() => {});
+      const t = await r.json(); cur.cover_url = t.cover_url; renderLiveLines(); toast('Обложка сохранена'); loadTracks().catch(() => {});
     } catch (err) { toast(err.message); $('#lnCoverTxt').textContent = 'Не загрузилась'; }
     e.target.value = '';
   };
@@ -1933,7 +1934,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
         body: JSON.stringify({ lines: cur.lines, frag_start: cur.frag_start, frag_end: cur.frag_end }) });
       selTrack = cur.id; stopPlayback();
       try { TG && TG.HapticFeedback && TG.HapticFeedback.notificationOccurred('success'); } catch (e) {}
-      go('studio'); toast('Сохранено ✓ Выбери стиль и жми «Смонтировать»');
+      go('studio'); toast('Сохранено Выбери стиль и жми «Смонтировать»');
     } catch (e) { $('#linesMsg').style.color = '#ff6b6b'; $('#linesMsg').textContent = 'Не сохранилось: ' + e.message; }
     saveBtn.disabled = false; saveBtn.textContent = 'Сохранить → к монтажу';
   };
@@ -2041,7 +2042,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
           ...(FR.custom || selKind === 'cover' ? { start: FR.start, length: FR.len } : {}), kind: selKind, caption: (cf.caption || 'ПРЕМЬЕРА').toUpperCase(), style: selStyle, format: selFmt, fields: cf }) });
       try { TG && TG.HapticFeedback && TG.HapticFeedback.notificationOccurred('success'); } catch (e) {}
       if (selKind !== 'cover') pushRecent();
-      mountBtn.textContent = '✓ Принято';
+      mountBtn.textContent = 'Принято';
       mountMsg.style.color = 'var(--acc)';
       mountMsg.textContent = selKind === 'cover' ? 'Оживляем обложку · 5–8 мин · видео придёт в бот' : 'Монтируем · 2–4 мин · видео придёт в бот';
       loadEdits(); loadMe().catch(() => {});
@@ -2186,7 +2187,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   function openPv(src) {
     const o = document.createElement('div');
     o.style.cssText = 'position:fixed;inset:0;z-index:99;background:#000d;display:flex;align-items:center;justify-content:center;padding:16px';
-    o.innerHTML = `<video src="${esc(src)}?v=1222" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback" style="max-width:100%;max-height:100%;border-radius:14px;pointer-events:none;-webkit-touch-callout:none"></video><span style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 70px);right:18px;width:40px;height:40px;border-radius:50%;background:#000a;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center">✕</span>`;
+    o.innerHTML = `<video src="${esc(src)}?v=1222" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback" style="max-width:100%;max-height:100%;border-radius:14px;pointer-events:none;-webkit-touch-callout:none"></video><span style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 70px);right:18px;width:40px;height:40px;border-radius:50%;background:#000a;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center"><svg width="16" height="16"><use href="#i-close"/></svg></span>`;
     o.onclick = () => o.remove(); document.body.appendChild(o);
   }
   $('#styleRow').onclick = e => { const b = e.target.closest('[data-sty]'); if (!b) return;
@@ -2211,7 +2212,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   function paintFontChips() {
     const list = selKind === 'cover' ? fonts.filter(f => f.own || f.key === 'benzin' || f.key === 'unbounded') : fonts;   // у анимаций два фирменных шрифта на выбор + свои
     $('#fontChips').innerHTML = list.map(f => `<button class="chip ${f.key === actFont() ? 'on' : ''}" data-fn="${esc(f.key)}"
-        style="font-family:'${ffName(f.key)}',var(--body);font-size:15px;display:flex;align-items:center;gap:8px">${esc(f.name)}${f.own ? `<span data-fdel="${esc(f.key.slice(2))}" aria-label="Удалить шрифт" style="opacity:.6;font-family:var(--body)">✕</span>` : ''}</button>`).join('')
+        style="font-family:'${ffName(f.key)}',var(--body);font-size:15px;display:flex;align-items:center;gap:8px">${esc(f.name)}${f.own ? `<span data-fdel="${esc(f.key.slice(2))}" aria-label="Удалить шрифт" style="opacity:.6;display:inline-flex"><svg width="16" height="16"><use href="#i-close"/></svg></span>` : ''}</button>`).join('')
       + `<label class="chip" for="fontFile" style="display:flex;align-items:center;border:1.5px dashed #3A3A40;background:transparent">+ Свой шрифт</label>`;
     window.paintLocks && window.paintLocks();
   }
@@ -2252,7 +2253,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
       const r = await fetch(A('api/fonts'), { method: 'POST', headers: H, body: fd });
       const j = await r.json(); if (!r.ok) throw new Error(j.detail || 'Ошибка');
       selFont = j.key; try { localStorage.setItem('le_font', selFont); } catch (err) {}
-      toast(j.cyrillic ? 'Шрифт «' + j.name + '» добавлен ✓' : 'Добавлен, но в нём нет кириллицы — русский текст будет другим шрифтом');
+      toast(j.cyrillic ? 'Шрифт «' + j.name + '» добавлен' : 'Добавлен, но в нём нет кириллицы — русский текст будет другим шрифтом');
       loadFonts();
     } catch (err) { toast(err.message); }
   };
@@ -2362,7 +2363,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
   const dot = c => `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#${c};margin-right:6px;border:1px solid #3A3A40"></span>`;
   function paintTpl() {
     const tpls = lsGet('le_tpl'), rec = lsGet('le_recent');
-    $('#tplRow').innerHTML = tpls.map((t, i) => `<button class="chip" data-tpl="${i}" style="display:flex;align-items:center">${dot(t.color)}${esc(t.name)}<span data-tdel="${i}" aria-label="Удалить шаблон" style="opacity:.6;margin-left:8px">✕</span></button>`).join('')
+    $('#tplRow').innerHTML = tpls.map((t, i) => `<button class="chip" data-tpl="${i}" style="display:flex;align-items:center">${dot(t.color)}${esc(t.name)}<span data-tdel="${i}" aria-label="Удалить шаблон" style="opacity:.6;margin-left:8px;display:inline-flex"><svg width="16" height="16"><use href="#i-close"/></svg></span></button>`).join('')
       + `<button class="chip" id="tplSave" style="border:1.5px dashed #3A3A40;background:transparent">+ Сохранить стиль</button>`;
     $('#recRow').style.display = 'none';
     $('#recRow').innerHTML = false ? '<span class="mute" style="font-size:12px">Недавние</span>' + rec.map((t, i) => `<button class="chip" data-rec="${i}" style="display:flex;align-items:center;height:32px;font-size:12px">${dot(t.color)}${esc(styleLabel(t))}</button>`).join('') : '';
@@ -2397,10 +2398,10 @@ $('#render').onclick = () => renderEdit().catch(err => {
     pickObsOff();
     $('#pickGrid').innerHTML = ids.length ? ids.map(id => `<div data-cl="${id}" style="position:relative;width:100%;aspect-ratio:9/16;height:auto;min-height:0;border-radius:12px;overflow:hidden;background:#141416;outline:${selClips.includes(id) ? '3px solid var(--acc)' : 'none'};outline-offset:-3px">
         <img loading="lazy" src="${A('api/footage/thumb/' + id)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" alt="">
-        <span data-pv="${id}" style="position:absolute;left:6px;top:6px;height:30px;padding:0 10px;border-radius:999px;background:rgba(0,0,0,.55);display:flex;align-items:center;font-size:12px;font-weight:600;color:#fff">▶</span>
-        <span data-fv="${id}" style="position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-size:16px;color:${favs().includes(id) ? '#FFD84A' : '#fff'}">★</span>
+        <span data-pv="${id}" style="position:absolute;left:6px;top:6px;height:30px;padding:0 10px;border-radius:999px;background:rgba(0,0,0,.55);display:flex;align-items:center;font-size:12px;font-weight:600;color:#fff"><svg width="12" height="12"><use href="#i-play"/></svg></span>
+        <span data-fv="${id}" style="position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-size:16px;color:${favs().includes(id) ? '#FFD84A' : '#fff'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 7 7 .8-5.3 4.8 1.6 7.4L12 18l-6.3 4 1.6-7.4L2 9.8 9 9z"/></svg></span>
         ${selClips.includes(id) ? `<span style="position:absolute;left:6px;bottom:6px;background:var(--acc);color:#0B0B0C;border-radius:999px;font-size:12px;font-weight:700;padding:2px 8px">${selClips.indexOf(id) + 1}</span>` : ''}</div>`).join('')
-      : `<div class="mute" style="grid-column:1/-1;padding:30px 10px;text-align:center">${pickTab === 'fav' ? 'Тапни ★ на кадре, чтобы добавить в избранное' : 'В этой категории пока нет кадров'}</div>`;
+      : `<div class="mute" style="grid-column:1/-1;padding:30px 10px;text-align:center">${pickTab === 'fav' ? 'Тапни звезду на кадре, чтобы добавить в избранное' : 'В этой категории пока нет кадров'}</div>`;
     pickObsOn();
   }
   // миниатюры играют сами, но только видимые и не больше 6 сразу — иначе телефон не потянет
@@ -2681,7 +2682,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     const d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(h * d); paint(vid.currentTime || 0);
   }
   addEventListener('resize', () => { if (stage.style.display !== 'none') fit2(); });
-  $('#lipFs').onclick = () => { stage.classList.toggle('full'); $('#lipFs').textContent = stage.classList.contains('full') ? '✕' : '⤢'; fit2(); };
+  $('#lipFs').onclick = () => { stage.classList.toggle('full'); $('#lipFs').innerHTML = stage.classList.contains('full') ? '<svg width="20" height="20"><use href="#i-close"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; fit2(); };
 
   /* трек и текст */
   function warm() { const L = window.LE; if (!L || !document.fonts) return; Promise.all(['rubica', 'benzin', 'kreadon', 'cormorant', 'oswald', 'bebas'].map(k => document.fonts.load("40px '" + L.ff(k) + "'", 'Аб').catch(() => {}))).then(() => paint(vid.currentTime || 0)); }
@@ -2712,8 +2713,8 @@ $('#render').onclick = () => renderEdit().catch(err => {
     chunks = []; mr = new MediaRecorder(stream);
     mr.ondataavailable = ev => ev.data.size && chunks.push(ev.data);
     mr.onstop = async () => { stream.getTracks().forEach(t => t.stop()); rec.style.display = 'none'; vid.pause();
-      blob = new Blob(chunks, { type: mr.mimeType || 'audio/mp4' }); $('#lipRecBtn').textContent = '● Записать заново'; await build(); };
-    vid.muted = true; vid.currentTime = 0; await vid.play().catch(() => {}); mr.start(); rec.style.display = 'block'; $('#lipRecBtn').textContent = '■ Стоп';
+      blob = new Blob(chunks, { type: mr.mimeType || 'audio/mp4' }); $('#lipRecBtn').textContent = 'Записать заново'; await build(); };
+    vid.muted = true; vid.currentTime = 0; await vid.play().catch(() => {}); mr.start(); rec.style.display = 'block'; $('#lipRecBtn').textContent = 'Стоп';
     vid.onended = () => { if (mr && mr.state === 'recording') mr.stop(); };
   }
   $('#lipRecBtn').onclick = () => { if (mr && mr.state === 'recording') mr.stop(); else startRec(); };
@@ -2747,11 +2748,11 @@ $('#render').onclick = () => renderEdit().catch(err => {
     $('#lipMsg').textContent = 'Голос с ' + vs.toFixed(1) + ' по ' + ve.toFixed(1) + ' с, слов: ' + words.length + '. Жми «Смотреть».';
   }
 
-  function stopPlay() { cancelAnimationFrame(raf); try { aud && aud.pause(); vid.pause(); } catch (e) {} $('#lipPlay').textContent = '▶ Смотреть'; paint(0); }
+  function stopPlay() { cancelAnimationFrame(raf); try { aud && aud.pause(); vid.pause(); } catch (e) {} $('#lipPlay').textContent = 'Смотреть'; paint(0); }
   window.lipStop = stopPlay;
   $('#lipPlay').onclick = () => {
-    if (!vid.paused && !vid.ended && $('#lipPlay').textContent.startsWith('■')) return stopPlay();
-    vid.muted = true; vid.currentTime = 0; aud.currentTime = 0; $('#lipPlay').textContent = '■ Стоп';
+    if (!vid.paused && !vid.ended && $('#lipPlay').textContent === 'Стоп') return stopPlay();
+    vid.muted = true; vid.currentTime = 0; aud.currentTime = 0; $('#lipPlay').textContent = 'Стоп';
     Promise.all([vid.play(), aud.play()]).catch(() => toast('Не удалось включить, тапни ещё раз'));
     const tick = () => { paint(aud.currentTime); if (aud.ended || vid.ended) return stopPlay(); raf = requestAnimationFrame(tick); }; tick();
   };
@@ -2782,7 +2783,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     const file = new Blob(out, { type: mt.split(';')[0] }); const fd = new FormData(); fd.append('video', file, 'lip.' + (mt.includes('mp4') ? 'mp4' : 'webm'));
     $('#lipMsg').textContent = 'Отправляю в бот…';
     try { const rs = await fetch(L.A('api/lip/save'), { method: 'POST', headers: L.H, body: fd }); const j = await rs.json().catch(() => ({})); if (!rs.ok) throw new Error(j.detail || 'Ошибка ' + rs.status);
-      $('#lipMsg').textContent = 'Готово ✓ Ролик пришёл в бот.'; toast('Ролик в боте ✓'); }
+      $('#lipMsg').textContent = 'Готово. Ролик пришёл в бот.'; toast('Ролик в боте'); }
     catch (e) { $('#lipMsg').textContent = 'Не отправилось: ' + e.message; }
     busy = false; $('#lipSave').disabled = false; paint(0);
   };
@@ -2805,7 +2806,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
       <label class="btn dark" style="height:46px;cursor:pointer;position:relative;overflow:hidden">${st[x.k].file ? 'Заменить ролик' : '+ Выбрать ролик'}<input type="file" accept="video/*" data-f style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>
       ${st[x.k].url ? `<video src="${st[x.k].url}" muted playsinline preload="metadata" controls style="width:100%;max-height:220px;background:#000;border-radius:16px"></video>` : ''}
       <span class="mute" style="font-size:12px">Фраза сверху</span>
-      <div class="row" style="gap:8px"><input data-c value="${(st[x.k].cap || '').replace(/"/g, '&quot;')}" placeholder="Без фразы" style="flex:1;min-width:0;height:44px;padding:0 12px;border:1.5px solid #E1E1E1;background:#fff;color:var(--fg);font:inherit;border-radius:16px"><button class="btn dark" data-d aria-label="Другая фраза" style="width:48px;height:44px">🎲</button>${x.k !== 'main' ? '<button class="btn dark" data-x aria-label="Убрать" style="width:48px;height:44px">✕</button>' : ''}</div></div>`).join('');
+      <div class="row" style="gap:8px"><input data-c value="${(st[x.k].cap || '').replace(/"/g, '&quot;')}" placeholder="Без фразы" style="flex:1;min-width:0;height:44px;padding:0 12px;border:1.5px solid #E1E1E1;background:#fff;color:var(--fg);font:inherit;border-radius:16px"><button class="btn dark" data-d aria-label="Другая фраза" style="width:92px;height:44px;font-size:13px">Другая</button>${x.k !== 'main' ? '<button class="btn dark" data-x aria-label="Убрать" style="width:48px;height:44px"><svg width="16" height="16"><use href="#i-close"/></svg></button>' : ''}</div></div>`).join('');
     const any = SL.some(x => st[x.k].file); $('#joinGo').disabled = !any || busy; if (!busy) $('#joinMsg').textContent = any ? 'Готово к сборке.' : 'Добавь хотя бы один ролик.';
   }
   box.addEventListener('change', e => { const c = e.target.closest('[data-f]'); if (!c) return; const k = c.closest('[data-k]').dataset.k, f = c.files[0]; if (!f) return;
@@ -2863,7 +2864,7 @@ $('#render').onclick = () => renderEdit().catch(err => {
     const file = new Blob(out, { type: mt.split(';')[0] }); const fd = new FormData(); fd.append('video', file, 'join.' + (mt.includes('mp4') ? 'mp4' : 'webm'));
     $('#joinMsg').textContent = 'Отправляю в бот…';
     try { const rs = await fetch(L.A('api/lip/save'), { method: 'POST', headers: L.H, body: fd }); const j = await rs.json().catch(() => ({})); if (!rs.ok) throw new Error(j.detail || 'Ошибка ' + rs.status);
-      $('#joinMsg').textContent = 'Готово ✓ Ролик пришёл в бот.'; toast('Ролик в боте ✓'); }
+      $('#joinMsg').textContent = 'Готово. Ролик пришёл в бот.'; toast('Ролик в боте'); }
     catch (e) { $('#joinMsg').textContent = 'Не отправилось: ' + e.message; }
     busy = false; $('#joinGo').disabled = false;
   };
@@ -2898,8 +2899,8 @@ $('#render').onclick = () => renderEdit().catch(err => {
   const setBpm = v => { mt.bpm = Math.max(40, Math.min(220, v | 0)); $('#mtBpm').textContent = mt.bpm; $('#mtRange').value = mt.bpm; };
   const click = (t, accent) => { const c = ac(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = accent ? 1500 : 1000; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(accent ? 0.9 : 0.5, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.07); };
   const sched = () => { const c = ac(); while (mt.next < c.currentTime + 0.12) { click(mt.next, mt.i % mt.beats === 0); mt.next += 60 / mt.bpm; mt.i++; } };
-  const stop = () => { mt.on = false; clearInterval(mt.timer); $('#mtGo').textContent = '▶ Старт'; };
-  $('#mtGo').onclick = () => { if (mt.on) return stop(); const c = ac(); if (c.state === 'suspended') c.resume(); mt.on = true; mt.i = 0; mt.next = c.currentTime + 0.05; mt.timer = setInterval(sched, 25); sched(); $('#mtGo').textContent = '■ Стоп'; };
+  const stop = () => { mt.on = false; clearInterval(mt.timer); $('#mtGo').textContent = 'Старт'; };
+  $('#mtGo').onclick = () => { if (mt.on) return stop(); const c = ac(); if (c.state === 'suspended') c.resume(); mt.on = true; mt.i = 0; mt.next = c.currentTime + 0.05; mt.timer = setInterval(sched, 25); sched(); $('#mtGo').textContent = 'Стоп'; };
   $('#mtMinus').onclick = () => setBpm(mt.bpm - 1); $('#mtPlus').onclick = () => setBpm(mt.bpm + 1);
   $('#mtRange').oninput = e => setBpm(+e.target.value);
   $('#mtBeats').onclick = e => { const b = e.target.closest('[data-b]'); if (!b) return; mt.beats = +b.dataset.b; mt.i = 0; document.querySelectorAll('#mtBeats button').forEach(x => x.classList.toggle('on', x === b)); };
