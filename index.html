@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = '353f1bce7e';
+window.LE_BUILD = '15eab3c2de';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -321,6 +321,7 @@ nav button.on{color:var(--fg);font-weight:700}nav button.on svg.ni{color:var(--c
 [data-s=start]{gap:12px}
 [data-s=start] .hd{justify-content:space-between;align-items:center;padding:2px 4px 0 6px}
 .wm{display:block;width:54%;max-width:230px;height:auto}
+.h1.druk{font-size:60px;line-height:1;padding:0 4px 0 6px;margin:-6px 0 0;align-self:flex-start}
 .s3{display:flex;flex-direction:column;gap:10px;margin:18px 0 14px}
 .s3 .st{display:flex;align-items:center;background:#fff;border-radius:32px;min-height:105px;padding:0 20px 0 17px}
 .s3 .st b{flex:none;width:112px;font:800 28px/1 var(--body);text-transform:uppercase;letter-spacing:-.01em}
