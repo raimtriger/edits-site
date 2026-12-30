@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = 'bcad4f4eb8';
+window.LE_BUILD = 'c1ec077b16';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -351,6 +351,10 @@ html body .thsw button.on{outline:3px solid var(--fg);outline-offset:2px}
 .bdg.ok{background:#A42584;color:#fff}
 #startRefGo{width:calc((100% + 40px) * .72)}
 #profHead{flex-direction:row-reverse;justify-content:flex-start;text-align:right}
+#profTop .h1.druk{margin:-6px 0 0;flex:none}
+#profHead #pName{font-family:var(--body);font-size:16px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+#profHead #pSub{font-size:12px}
+#profHead #pAva{width:52px !important;height:52px !important}
 #lnCoverPrev,#upCoverPrev{border:0}
 .mkh{gap:14px;font:700 17px/1 var(--body);align-items:baseline}
 .mkh b,html .mkh b{width:auto;height:auto;background:none;color:#1D1D1B;border-radius:0;font:800 44px/.9 var(--body);display:block}
@@ -769,9 +773,9 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
 
 <!-- ПРОФИЛЬ -->
 <section class="screen" data-s="profile">
-  <div class="h1 druk">Профиль</div>
-  <div class="row" id="profHead" style="gap:14px"><span style="width:58px;height:58px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:18px;color:#111;flex-shrink:0;overflow:hidden" id="pAva">RT</span>
-    <div><div style="font-size:18px;font-weight:700" id="pName">RAIM TRIGER</div><div class="mute" id="pSub">3 трека · 86 эдитов</div></div></div>
+  <div class="row" id="profTop" style="justify-content:space-between;align-items:center;gap:10px"><div class="h1 druk">Профиль</div>
+  <div class="row" id="profHead" style="gap:12px;min-width:0"><span style="width:58px;height:58px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:18px;color:#111;flex-shrink:0;overflow:hidden" id="pAva">RT</span>
+    <div><div style="font-size:18px;font-weight:700" id="pName">RAIM TRIGER</div><div class="mute" id="pSub">3 трека · 86 эдитов</div></div></div></div>
   <div class="card" id="viewAs" style="display:none;flex-direction:column;gap:10px">
     <span class="lbl" style="margin:0">Смотреть как (только для тебя)</span>
     <div id="viewAsSw" style="display:flex;flex-wrap:wrap;gap:8px"></div>
