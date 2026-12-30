@@ -26,3 +26,4 @@ nav a:hover,nav a[aria-current]{background:var(--acc)}
 table{border-collapse:collapse;width:100%;margin:8px 0;background:var(--card);border-radius:18px;overflow:hidden}
 td,th{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left}tr:last-child td{border-bottom:0}
 footer{margin-top:44px;font-size:13px;color:var(--mut)}footer nav{margin-bottom:14px}
+@media(max-width:600px){nav a:nth-child(2){margin-right:100%}}
