@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = '52deed2ee4';
+window.LE_BUILD = 'fa039c3ea0';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -576,10 +576,10 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
     <button class="chip live-only" id="pickBtn" style="flex:none;width:100%;height:46px;min-height:46px;margin-top:6px;border:1.5px dashed #3A3A40;background:transparent;display:flex;align-items:center;justify-content:center">Выбрать кадры вручную</button></div>
   <div id="presetBlock" class="live-only" style="flex-direction:column;gap:8px"><span class="lbl">Стиль</span>
     <div id="presetRow" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <button class="tog on" data-pr="classic" style="height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><b>Классика</b><span class="mute" style="font-size:11px;font-weight:500">плавно, белый</span></button>
-      <button class="tog" data-pr="cyan" style="height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><b>Циан</b><span class="mute" style="font-size:11px;font-weight:500">как у топовых эдитов</span></button>
-      <button class="tog" data-pr="invert" style="height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><b>Инверсия</b><span class="mute" style="font-size:11px;font-weight:500">янтарь, текст меняет цвет кадра</span></button>
-      <button class="tog" data-pr="bw" style="height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><b>Ч/Б плёнка</b><span class="mute" style="font-size:11px;font-weight:500">строго и дорого</span></button>
+      <button class="tog on" data-pr="classic" style="height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><b>Классика</b><span class="mute" style="font-size:11px;font-weight:500">белый текст, плавно</span></button>
+      <button class="tog" data-pr="cyan" style="height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><b>Циан</b><span class="mute" style="font-size:11px;font-weight:500">холодный голубой тон</span></button>
+      <button class="tog" data-pr="invert" style="height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><b>Инверсия</b><span class="mute" style="font-size:11px;font-weight:500">тёплый янтарь, негатив</span></button>
+      <button class="tog" data-pr="bw" style="height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><b>Ч/Б плёнка</b><span class="mute" style="font-size:11px;font-weight:500">строгий монохром</span></button>
     </div></div>
   <!-- ОБЛОЖКА: формат → стиль → предпросмотр → поля. Всё строится из GET /api/cover/styles (server/engine/cover_styles.py) -->
   <div class="live-only" id="coverBox" style="flex-direction:column;gap:18px;display:none!important">
@@ -1520,15 +1520,16 @@ $('#render').onclick = () => renderEdit().catch(err => {
     const p = r.progress; $('#rankBarW').style.display = p ? 'flex' : 'none';
     if (p) {
       const pc = (a, b) => b ? (a >= b ? 100 : Math.min(99, Math.floor(a / b * 100))) : 100;      // 100% только когда цель выполнена
-      const rows = [['Покупки', p.bought[0], p.bought[1], rub(p.bought[0]) + ' из ' + rub(p.bought[1])]];
-      if (p.invited[1]) rows.push(['Друзья', p.invited[0], p.invited[1], p.invited[0] + ' из ' + p.invited[1]]);
+      const rows = [['Покупки', p.bought[0], p.bought[1], rub(p.bought[0]) + ' из ' + rub(p.bought[1]), rub(p.bought[1] - p.bought[0])]];
+      if (p.invited[1]) rows.push(['Друзья', p.invited[0], p.invited[1], p.invited[0] + ' из ' + p.invited[1], (p.invited[1] - p.invited[0]) + ' ' + ((n => n % 10 === 1 && n % 100 !== 11 ? 'друг' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'друга' : 'друзей')(p.invited[1] - p.invited[0]))]);
       const parts = rows.map(r => pc(r[1], r[2]));
-      const tot = Math.floor(parts.reduce((x, y) => x + y, 0) / parts.length);
-      $('#rankBar').style.width = tot + '%';
-      $('#rankNext').innerHTML = `<div style="font-weight:700;color:var(--fg)">До ранга «${esc(p.next_name)}»: ${tot}%</div>` +
-        rows.map((r, i) => `<div><div style="display:flex;justify-content:space-between;gap:8px"><span>${r[0]}: ${r[3]}</span><b style="color:var(--fg)">${parts[i]}%</b></div><div style="height:6px;border-radius:99px;background:#E1E1E1;margin-top:5px;overflow:hidden"><div style="height:100%;width:${parts[i]}%;border-radius:99px;background:#A42584"></div></div></div>`).join('') +
+      const left = rows.filter(r => r[1] < r[2]).map(r => r[4]);
+      $('#rankBarW').firstElementChild.style.display = 'none';       // общей шкалы нет: у каждой цели своя
+      $('#rankNext').innerHTML = `<div style="font-weight:700;color:var(--fg)">До ранга «${esc(p.next_name)}»${left.length ? ' осталось: ' + left.join(' и ') : ': всё выполнено'}</div>` +
+        rows.map((r, i) => `<div><div style="display:flex;justify-content:space-between;gap:8px"><span>${r[0]}: ${r[3]}</span><b style="color:var(--fg)">выполнено ${parts[i]}%</b></div><div style="height:8px;border-radius:99px;background:#E1E1E1;margin-top:6px;overflow:hidden"><div style="height:100%;width:${parts[i]}%;border-radius:99px;background:#A42584"></div></div></div>`).join('') +
         (parts.length > 1 ? '<div style="font-size:12px">Нужно выполнить обе цели.</div>' : '') + (p.manual ? '<div style="font-size:12px">Продюсера выдаём после проверки.</div>' : '');
     }
+
     const c = r.caps, ln = [];
     ln.push(r.unlimited ? 'Эдиты не списываются' : 'Баланс: ' + ed(me.free_left));
     ln.push('Скидка на пакеты: ' + (r.discount || 0) + '%');
