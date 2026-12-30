@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = '999b85ba15';
+window.LE_BUILD = '096a14235e';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -801,6 +801,11 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
   <button class="card row" data-go="shop" style="justify-content:space-between;text-align:left;width:100%;background:#FDC50D;color:#1D1D1B">
     <span style="display:flex;flex-direction:column;gap:4px"><span class="lbl" style="color:#1D1D1B" id="pPlan">Доступ «Основатель»</span><span style="font-size:14px;color:#1D1D1B;opacity:.75" id="pPlanSub">Всё открыто · бесплатно</span></span>
     <span style="font-weight:700;font-size:17px">Пакеты</span></button>
+  <div class="card" id="delivCard" style="display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:15px;font-weight:700">Как присылать ролик</span>
+    <div class="seg" id="delivSeg" style="grid-template-columns:1fr 1fr"><button class="on" data-f="0">Видео</button><button data-f="1">Файл</button></div>
+    <span class="mute" id="delivHint" style="font-size:13px"></span>
+  </div>
   <div class="card" id="autoCard" style="display:flex;flex-direction:column;gap:12px">
     <button class="row" id="dailyBtn" style="justify-content:space-between;text-align:left;width:100%;gap:12px">
       <span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:700">Авто-режим</span><span class="mute" style="font-size:13px">Бот сам пришлёт новый эдит на твой трек в нужное время</span></span>
@@ -1626,7 +1631,14 @@ $('#render').onclick = () => renderEdit().catch(err => {
   $('#friendsGo').onclick = () => $('#startRefGo').click();
   window.LE_onGo = sc => { if (sc === 'shop') loadShop(); if (sc === 'plans') loadFriends(); };
 
+  function paintDeliv() {
+    const f = !!(me && me.send_file);
+    $$('#delivSeg button').forEach(b => b.classList.toggle('on', (b.dataset.f === '1') === f));
+    $('#delivHint').textContent = f ? 'Файлом: качество без пересжатия Telegram, в чате будет не видео, а документ.' : 'Обычным видео: смотришь сразу в чате.';
+  }
+  $('#delivSeg').onclick = async e => { const b = e.target.closest('[data-f]'); if (!b || !me) return; const f = b.dataset.f === '1'; if (f === !!me.send_file) return; me.send_file = f; paintDeliv(); try { await api('api/delivery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ file: f }) }); } catch (er) { me.send_file = !f; paintDeliv(); toast('Не получилось сохранить'); } };
   function paintDaily() {
+    try { paintDeliv(); } catch (e) {}
     const sw = $('#dailySw'); if (!sw || !me) return;
     const lock = !((me.owner && !window.LE_VIEWAS) || me.pro_until || (me.rank && me.rank.caps.auto));
     $('#autoCard').classList.toggle('locked', lock);
