@@ -9,7 +9,7 @@ try { if (/(^|\.)ludusedits\.ru$/.test(location.hostname) && !/tgWebApp|[?&](dev
 <title>LUDUS EDITS</title>
 <script>/* авто-обновление: при публикации deploy/publish_site.sh подставляет номер сборки и кладёт version.json.
    Если страница из кеша Telegram старее, чем version.json, она один раз перезагружается с новым адресом (кеш обходится). Цикла нет: с тем же номером в адресе повторно не перезагружается. */
-window.LE_BUILD = '096a14235e';
+window.LE_BUILD = 'ec8701221c';
 (function () { var B = window.LE_BUILD; if (B === 'dev' || !window.fetch) return;
   try { fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (!v || !v.b || v.b === B) return; var u = new URL(location.href);
@@ -604,8 +604,8 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
     <div class="mute" style="font-size:12px">Окраска всех кадров ролика. К тексту не относится.</div></div>
   <div id="shapeBlock" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><span class="lbl">Фигура</span>
     <div class="grid3" style="grid-template-columns:repeat(4,1fr)" id="shapeSeg"><button class="tog on" data-sh="">Нет</button><button class="tog" data-sh="square" aria-label="Квадрат"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" fill="currentColor"/></svg></button><button class="tog" data-sh="circle" aria-label="Круг"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="currentColor"/></svg></button><button class="tog" data-sh="triangle" aria-label="Треугольник"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M11 2L20.5 18.5H1.5Z" fill="currentColor"/></svg></button></div>
-    <div id="shapeCol" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"></div>
-    <div class="mute" id="shapeHint" style="font-size:12px">По центру кадра, под текстом. Внутри фигуры тёмное (птицы, силуэты) становится белым, остальное её цветом. Работает на Ч/Б: включит его сам. Ранг Продюсер.</div></div>
+    <div id="shapeCol" style="display:flex;flex-wrap:nowrap;gap:8px;align-items:center;padding:4px 0"></div>
+    <div class="mute" id="shapeHint" style="font-size:12px">Цветная фигура в центре кадра, текст идёт поверх неё. Тёмные детали кадра внутри фигуры (птицы, силуэты) белеют. Только для Ч/Б, оно включится само. Ранг Продюсер.</div></div>
   <div id="labBlock" style="display:none;flex-direction:column;gap:8px;margin-top:16px;padding:12px;border:2px dashed #CFCFCF;border-radius:20px"><span class="lbl">Лаборатория · Продюсер</span>
     <div class="mute" style="font-size:12px;margin-top:-4px">Новые функции раньше всех. Ещё обкатываем: если что-то вышло криво, напиши в бот.</div>
     <span class="mute" style="font-size:13px;margin-top:4px">Монтаж</span>
@@ -620,7 +620,7 @@ html.metal #toast{background:linear-gradient(180deg,#3A3E45,#17191C);color:#F1F2
     <span class="lbl" style="margin-top:8px">Регистр</span>
     <div class="grid3" id="caseSeg"><button class="tog on" data-case="">Как в тексте</button><button class="tog" data-case="upper">ВЕРХНИЙ</button><button class="tog" data-case="lower">нижний</button></div>
     <div class="live-only" style="flex-direction:column;gap:8px;margin-top:6px"><span class="lbl">Цвет текста</span>
-      <div id="colRow" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"></div>
+      <div id="colRow" style="display:flex;flex-wrap:nowrap;gap:8px;align-items:center;padding:4px 0"></div>
       <div class="mute" id="colHint" style="font-size:12px;min-height:16px"></div>
       <div class="grid3"><button class="tog" id="inv">Инверсия</button><button class="tog" id="web">Паутинка</button><button class="tog" id="noTxt">Без субтитров</button></div>
       <div class="mute" style="font-size:12px">Инверсия: под буквами цвета кадра переворачиваются. Паутинка: тонкие линии и рамки следят за точками в кадре, рендер дольше.</div>
@@ -2331,8 +2331,8 @@ $('#render').onclick = () => renderEdit().catch(err => {
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   function paintColor() {
     const custom = COLORS.includes(selColor) ? '' : selColor;
-    $('#colRow').innerHTML = COLORS.map(c => `<button data-col="${c}" aria-label="#${c}" style="width:34px;height:34px;border-radius:50%;background:#${c};border:2px solid ${c === selColor ? 'var(--acc)' : '#3A3A40'}"></button>`).join('')
-      + `<label style="position:relative;width:34px;height:34px;border-radius:50%;border:2px ${custom ? 'solid var(--acc)' : 'dashed #3A3A40'};display:flex;align-items:center;justify-content:center;font-size:18px;background:${custom ? '#' + custom : 'transparent'}">${custom ? '' : '+'}<input type="color" id="colCustom" value="#${custom || 'FFFFFF'}" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>`;
+    $('#colRow').innerHTML = COLORS.map(c => `<button data-col="${c}" aria-label="#${c}" style="width:32px;height:32px;flex:none;border-radius:10px;border:0;background:#${c};box-shadow:${c === selColor ? '0 0 0 2px #F4F4F4,0 0 0 4px #A42584' : 'inset 0 0 0 1px rgba(0,0,0,.1)'}"></button>`).join('')
+      + `<label style="position:relative;width:32px;height:32px;flex:none;border-radius:10px;box-sizing:border-box;border:${custom ? '0' : '2px dashed #CFCFCF'};${custom ? "box-shadow:0 0 0 2px #F4F4F4,0 0 0 4px #A42584;" : ""}display:flex;align-items:center;justify-content:center;font-size:18px;background:${custom ? '#' + custom : 'transparent'}">${custom ? '' : '+'}<input type="color" id="colCustom" value="#${custom || 'FFFFFF'}" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>`;
     const l = lum(selColor);
     $('#colHint').style.color = l < .25 ? '#ff9b6b' : 'var(--mute)';
     $('#colHint').textContent = l < .25 ? 'Тёмный цвет потеряется на кадрах — лучше светлее' : l < .5 ? 'Читается на светлых и средних кадрах, на тёмных слабее' : '';
@@ -2353,8 +2353,8 @@ $('#render').onclick = () => renderEdit().catch(err => {
     $$('#shapeSeg [data-sh]').forEach(b => b.classList.toggle('on', b.dataset.sh === selShape));
     const custom = SHCOLORS.includes(selShapeCol) ? '' : selShapeCol;
     $('#shapeCol').style.display = selShape ? 'flex' : 'none';
-    $('#shapeCol').innerHTML = SHCOLORS.map(c => `<button data-shc="${c}" aria-label="#${c}" style="width:34px;height:34px;border-radius:4px;background:#${c};border:2px solid ${c === selShapeCol ? 'var(--acc)' : '#3A3A40'}"></button>`).join('')
-      + `<label style="position:relative;width:34px;height:34px;border-radius:4px;border:2px ${custom ? 'solid var(--acc)' : 'dashed #3A3A40'};display:flex;align-items:center;justify-content:center;font-size:18px;background:${custom ? '#' + custom : 'transparent'}">${custom ? '' : '+'}<input type="color" id="shCustom" value="#${custom || 'E3001B'}" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>`;
+    $('#shapeCol').innerHTML = SHCOLORS.map(c => `<button data-shc="${c}" aria-label="#${c}" style="width:32px;height:32px;flex:none;border-radius:10px;border:0;background:#${c};box-shadow:${c === selShapeCol ? '0 0 0 2px #F4F4F4,0 0 0 4px #A42584' : 'inset 0 0 0 1px rgba(0,0,0,.1)'}"></button>`).join('')
+      + `<label style="position:relative;width:32px;height:32px;flex:none;border-radius:10px;box-sizing:border-box;border:${custom ? '0' : '2px dashed #CFCFCF'};${custom ? "box-shadow:0 0 0 2px #F4F4F4,0 0 0 4px #A42584;" : ""}display:flex;align-items:center;justify-content:center;font-size:18px;background:${custom ? '#' + custom : 'transparent'}">${custom ? '' : '+'}<input type="color" id="shCustom" value="#${custom || 'E3001B'}" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>`;
   }
   function setShape(k) { selShape = k || ''; if (selShape && window.setGradeBW) window.setGradeBW(); paintShape(); }
   function setShapeCol(c) { selShapeCol = c.replace('#', '').toUpperCase(); try { localStorage.setItem('le_shcol', selShapeCol); } catch (e) {} paintShape(); }
